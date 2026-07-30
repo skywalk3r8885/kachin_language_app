@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Burger with tomato">
+  <rect width="200" height="200" rx="20" fill="#FFF3E0"/>
+  <path d="M38 88c0-26 28-42 62-42s62 16 62 42z" fill="#F9A825"/>
+  <path d="M38 88c0-26 28-42 62-42s62 16 62 42z" fill="#FBC02D"/>
+  <g fill="#FFF8E1">
+    <circle cx="76" cy="66" r="3.5"/><circle cx="100" cy="58" r="3.5"/>
+    <circle cx="124" cy="66" r="3.5"/><circle cx="88" cy="76" r="3"/>
+    <circle cx="114" cy="76" r="3"/>
+  </g>
+  <rect x="34" y="88" width="132" height="12" rx="6" fill="#8BC34A"/>
+  <path d="M40 100h120a0 0 0 0 1 0 0v10a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8z" fill="#E53935"/>
+  <circle cx="70" cy="108" r="10" fill="#EF5350"/>
+  <circle cx="100" cy="108" r="10" fill="#EF5350"/>
+  <circle cx="130" cy="108" r="10" fill="#EF5350"/>
+  <rect x="34" y="118" width="132" height="16" rx="6" fill="#6D4C41"/>
+  <rect x="38" y="134" width="124" height="10" rx="5" fill="#FFB300"/>
+  <path d="M38 144h124a0 0 0 0 1 0 0 20 20 0 0 1-20 20H58a20 20 0 0 1-20-20z" fill="#F9A825"/>
+  <path d="M132 62l16-16" stroke="#43A047" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="152" cy="42" r="12" fill="#E53935"/>
+  <path d="M146 34l6-8 6 8z" fill="#43A047"/>
+</svg>

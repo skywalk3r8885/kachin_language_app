@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Football">
+  <rect width="200" height="200" rx="20" fill="#E8F5E9"/>
+  <path d="M0 150h200v50H0z" fill="#66BB6A"/>
+  <circle cx="100" cy="98" r="58" fill="#FFFFFF" stroke="#455A64" stroke-width="4"/>
+  <path d="M100 62l20 15-8 24h-24l-8-24z" fill="#263238"/>
+  <path d="M100 40l-22 14-14-8a58 58 0 0 1 36-16z" fill="#263238"/>
+  <path d="M100 40l22 14 14-8a58 58 0 0 0-36-16z" fill="#263238"/>
+  <path d="M64 118l-8 24 14 10a58 58 0 0 1-24-30z" fill="#263238"/>
+  <path d="M136 118l8 24-14 10a58 58 0 0 0 24-30z" fill="#263238"/>
+  <path d="M88 140l12 16 12-16z" fill="#263238"/>
+  <ellipse cx="100" cy="166" rx="40" ry="6" fill="#2E7D32" opacity="0.35"/>
+</svg>

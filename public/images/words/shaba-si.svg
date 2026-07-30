@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Eggplant">
+  <rect width="200" height="200" rx="20" fill="#EDE7F6"/>
+  <path d="M100 42c4-14 18-18 26-12-4 12-14 18-26 12z" fill="#7CB342"/>
+  <path d="M78 62c-8-12-2-24 8-24 6 8 6 18-8 24z" fill="#8BC34A"/>
+  <path d="M122 62c8-12 2-24-8-24-6 8-6 18 8 24z" fill="#8BC34A"/>
+  <path d="M100 56c-14 0-22 6-22 14 0 6 6 8 12 8-16 10-26 30-26 50 0 24 18 40 40 40s40-16 40-40c0-20-10-40-26-50 6 0 12-2 12-8 0-8-8-14-22-14z" fill="#6A1B9A"/>
+  <path d="M100 84c-14 8-22 26-22 44 0 18 10 30 22 32z" fill="#8E24AA"/>
+  <ellipse cx="118" cy="132" rx="9" ry="20" fill="#AB47BC" opacity="0.6"/>
+  <path d="M96 40h8v20h-8z" fill="#558B2F"/>
+</svg>

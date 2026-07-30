@@ -2,43 +2,219 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+html,
+body,
+:root {
+  @apply h-full;
+}
+
 @custom-variant dark (&:is(.dark *));
 
+/* ---------------------------------------------------------------------------
+   COLOURS
+   ---------------------------------------------------------------------------
+   One palette: green / jade. Every colour is referenced by ROLE, never by
+   name, so light and dark stay in sync automatically:
+
+     brand   - main brand colour (sidebar, primary buttons, headings)
+     reward  - highlight / XP / streak / jade gem
+     correct - right answer
+     wrong   - wrong answer
+     info    - links and secondary emphasis
+
+   Each role has four variants:
+     (base)  - solid fill, e.g. a button background
+     -dark   - the 4px bottom border / pressed edge
+     -soft   - tinted background behind a message
+     -text   - readable text colour ON a page or -soft background
+
+   The -text split matters: on a dark page a dark green is unreadable, so
+   dark mode brightens -text while leaving the button fill alone.
+
+   Surfaces use the shadcn names (background, card, border, foreground,
+   muted, muted-foreground) so components can just say bg-card / border-border
+   and adapt to dark mode with no extra classes.
+--------------------------------------------------------------------------- */
+
+:root {
+  --brand: #2e7d32;
+  --brand-dark: #1b5e20;
+  --brand-soft: #e8f5e9;
+  --brand-text: #2e7d32;
+  --brand-foreground: #ffffff;
+
+  --reward: #fbc02d;
+  --reward-dark: #f9a825;
+  --reward-soft: #fff8e1;
+  --reward-text: #7a5b00;
+  --reward-foreground: #3d2f00;
+
+  --correct: #4caf50;
+  --correct-dark: #388e3c;
+  --correct-soft: #e8f5e9;
+  --correct-text: #2e7d32;
+
+  --wrong: #e53935;
+  --wrong-dark: #c62828;
+  --wrong-soft: #ffebee;
+  --wrong-text: #c62828;
+
+  --info: #1e88e5;
+  --info-dark: #1565c0;
+  --info-soft: #e3f2fd;
+  --info-text: #1565c0;
+
+  --page: #f9fafb;
+  --background: #f9fafb;
+  --foreground: #3f3f46;
+  --card: #ffffff;
+  --card-foreground: #3f3f46;
+  --popover: #ffffff;
+  --popover-foreground: #3f3f46;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--brand-soft);
+  --accent-foreground: var(--brand-text);
+  --destructive: var(--wrong);
+  --ring: var(--brand);
+
+  --chart-1: var(--brand);
+  --chart-2: var(--reward);
+  --chart-3: var(--info);
+  --chart-4: var(--correct);
+  --chart-5: var(--wrong);
+
+  --radius: 0.625rem;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #3f3f46;
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--brand-foreground);
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: var(--brand);
+}
+
+.dark {
+  --brand: #2e7d32;
+  --brand-dark: #14471a;
+  --brand-soft: #16301c;
+  --brand-text: #7bc67e;
+  --brand-foreground: #ffffff;
+
+  --reward: #fbc02d;
+  --reward-dark: #c99a16;
+  --reward-soft: #2e2612;
+  --reward-text: #f5ce5a;
+  --reward-foreground: #2a2000;
+
+  --correct: #4caf50;
+  --correct-dark: #2c6e30;
+  --correct-soft: #14301b;
+  --correct-text: #86d98a;
+
+  --wrong: #e53935;
+  --wrong-dark: #8e2020;
+  --wrong-soft: #341617;
+  --wrong-text: #f08a87;
+
+  --info: #1e88e5;
+  --info-dark: #14538f;
+  --info-soft: #12233a;
+  --info-text: #79bdf5;
+
+  --page: #0f1613;
+  --background: #0f1613;
+  --foreground: #e8edea;
+  --card: #18211d;
+  --card-foreground: #e8edea;
+  --popover: #18211d;
+  --popover-foreground: #e8edea;
+  --border: #2c3a34;
+  --input: #2c3a34;
+  --muted: #22302b;
+  --muted-foreground: #9daca5;
+
+  --sidebar: #131b17;
+  --sidebar-foreground: #e8edea;
+  --sidebar-border: #2c3a34;
+}
+
 @theme inline {
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-text: var(--brand-text);
+  --color-brand-foreground: var(--brand-foreground);
+
+  --color-reward: var(--reward);
+  --color-reward-dark: var(--reward-dark);
+  --color-reward-soft: var(--reward-soft);
+  --color-reward-text: var(--reward-text);
+  --color-reward-foreground: var(--reward-foreground);
+
+  --color-correct: var(--correct);
+  --color-correct-dark: var(--correct-dark);
+  --color-correct-soft: var(--correct-soft);
+  --color-correct-text: var(--correct-text);
+
+  --color-wrong: var(--wrong);
+  --color-wrong-dark: var(--wrong-dark);
+  --color-wrong-soft: var(--wrong-soft);
+  --color-wrong-text: var(--wrong-text);
+
+  --color-info: var(--info);
+  --color-info-dark: var(--info-dark);
+  --color-info-soft: var(--info-soft);
+  --color-info-text: var(--info-text);
+
+  --color-page: var(--page);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
   --font-sans: var(--font-nunito);
   --font-mono: var(--font-nunito);
   --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -48,83 +224,20 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-page text-foreground;
   }
-  html {
-    @apply font-sans;
+}
+
+@layer utilities {
+  /* Tap/drag tiles must never start a text selection. */
+  .no-select {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 }

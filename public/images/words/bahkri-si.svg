@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Tomato">
+  <rect width="200" height="200" rx="20" fill="#FFEBEE"/>
+  <circle cx="100" cy="116" r="58" fill="#E53935"/>
+  <path d="M100 58a58 58 0 0 0-58 58c0-24 26-38 58-38z" fill="#EF5350"/>
+  <path d="M136 84c10 10 14 24 12 38" stroke="#FFCDD2" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <g fill="#43A047">
+    <path d="M100 62l-4-20 12 8z"/>
+    <path d="M100 66l-26-14 6 20z"/>
+    <path d="M100 66l26-14-6 20z"/>
+    <path d="M100 66l-30 8 18 10z"/>
+    <path d="M100 66l30 8-18 10z"/>
+  </g>
+  <circle cx="100" cy="68" r="8" fill="#2E7D32"/>
+  <path d="M96 40h8v22h-8z" fill="#558B2F"/>
+</svg>

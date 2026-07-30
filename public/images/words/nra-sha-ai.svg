@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Don't like to eat">
+  <rect width="200" height="200" rx="20" fill="#FFEBEE"/>
+  <circle cx="100" cy="112" r="52" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="4"/>
+  <circle cx="100" cy="112" r="36" fill="#F5F5F5"/>
+  <path d="M84 104c0-10 32-10 32 0 0 12-32 12-32 0z" fill="#8BC34A"/>
+  <circle cx="92" cy="122" r="9" fill="#EF5350"/>
+  <circle cx="112" cy="124" r="7" fill="#FFB300"/>
+  <path d="M40 68v46M40 68c-6 0-8 6-8 12s2 10 8 10" stroke="#78909C" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M160 68v46M160 90c8 0 10-8 10-14s-4-8-10-8" stroke="#78909C" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <circle cx="100" cy="112" r="58" fill="none" stroke="#C62828" stroke-width="10" opacity="0.85"/>
+  <path d="M59 71l82 82" stroke="#C62828" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
+</svg>

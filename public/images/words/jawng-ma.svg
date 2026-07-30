@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Student">
+  <rect width="200" height="200" rx="20" fill="#E1F5FE"/>
+  <circle cx="98" cy="86" r="28" fill="#FFCC80"/>
+  <path d="M70 82a28 28 0 0 1 56 0c0 5-7-5-28-5s-28 10-28 5z" fill="#4E342E"/>
+  <g fill="#4E342E"><circle cx="88" cy="88" r="3.2"/><circle cx="108" cy="88" r="3.2"/></g>
+  <path d="M89 98a10 10 0 0 0 18 0z" fill="#4E342E"/>
+  <path d="M58 184v-30a36 36 0 0 1 72 0v30z" fill="#0288D1"/>
+  <path d="M130 122h22a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8h-22z" fill="#EF6C00"/>
+  <rect x="126" y="128" width="12" height="34" rx="3" fill="#FF9800"/>
+  <path d="M62 118c-8 4-12 12-12 22v26" stroke="#EF6C00" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <rect x="76" y="132" width="44" height="12" rx="4" fill="#FFFFFF"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Night sky with a crescent moon">
+  <defs>
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#152A55"/>
+      <stop offset="100%" stop-color="#2C4A7C"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="20" fill="url(#nightSky)"/>
+  <path d="M148 32a34 34 0 1 0 22 60 40 40 0 0 1-22-60z" fill="#FFF3C4"/>
+  <g fill="#FFFFFF">
+    <circle cx="44" cy="40" r="3"/>
+    <circle cx="78" cy="66" r="2.4"/>
+    <circle cx="30" cy="86" r="2.2"/>
+    <circle cx="66" cy="26" r="2"/>
+    <circle cx="104" cy="46" r="2.4"/>
+    <circle cx="52" cy="112" r="2"/>
+    <circle cx="120" cy="96" r="2.2"/>
+    <circle cx="176" cy="118" r="2"/>
+  </g>
+  <path d="M0 142c28-16 50-12 74 4 26-14 48-12 68 4 18-10 40-10 58-2v52H0z" fill="#1B3560"/>
+  <path d="M0 168c32-12 58-8 82 4 26-12 48-10 70 0 16-6 32-6 48-2v30H0z" fill="#122744"/>
+</svg>

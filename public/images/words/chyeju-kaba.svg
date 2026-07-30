@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="A person saying thank you">
+  <rect width="200" height="200" rx="20" fill="#E8F5E9"/>
+  <g transform="translate(4 12)">
+    <circle cx="72" cy="86" r="26" fill="#FFCC80"/>
+    <path d="M46 84a26 26 0 0 1 52 0z" fill="#5D4037"/>
+    <g fill="#4E342E">
+      <circle cx="63" cy="90" r="3.2"/>
+      <circle cx="81" cy="90" r="3.2"/>
+    </g>
+    <path d="M62 100a12 12 0 0 0 20 0z" fill="#4E342E"/>
+    <path d="M40 176v-30a32 32 0 0 1 64 0v30z" fill="#2E7D32"/>
+    <path d="M56 176v-28a16 16 0 0 1 32 0v28z" fill="#43A047"/>
+    <rect x="60" y="122" width="24" height="30" rx="12" fill="#FFCC80"/>
+  </g>
+  <g>
+    <path d="M112 40h62a14 14 0 0 1 14 14v34a14 14 0 0 1-14 14h-46l-18 16v-16h2a14 14 0 0 1-14-14V54a14 14 0 0 1 14-14z" fill="#FFFFFF" stroke="#C8E6C9" stroke-width="3"/>
+    <path d="M150 88c-14-10-22-17-22-25a11 11 0 0 1 22-5 11 11 0 0 1 22 5c0 8-8 15-22 25z" fill="#E53935"/>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Fishing">
+  <rect width="200" height="200" rx="20" fill="#E1F5FE"/>
+  <path d="M0 118h200v82H0z" fill="#4FC3F7"/>
+  <path d="M0 118c26-8 44-8 68 0 24-8 42-8 66 0 22-8 44-6 66 2v10H0z" fill="#81D4FA"/>
+  <path d="M40 40l84 68" stroke="#8D6E63" stroke-width="7" stroke-linecap="round"/>
+  <path d="M124 108v34" stroke="#455A64" stroke-width="2.5"/>
+  <path d="M124 142a8 8 0 0 0 12 6" stroke="#455A64" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g transform="translate(0 6)">
+    <path d="M62 150c14-14 38-14 50 0-12 14-36 14-50 0z" fill="#FF7043"/>
+    <path d="M62 150l-16-12v24z" fill="#F4511E"/>
+    <circle cx="98" cy="147" r="3.4" fill="#FFFFFF"/>
+    <circle cx="98" cy="147" r="1.6" fill="#3E2723"/>
+  </g>
+  <g stroke="#29B6F6" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M30 172c10-6 20-6 30 0M110 176c12-6 24-6 36 0"/>
+  </g>
+  <circle cx="124" cy="118" r="5" fill="#E53935"/>
+</svg>

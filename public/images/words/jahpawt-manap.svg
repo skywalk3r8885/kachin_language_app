@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Sunrise over hills">
+  <defs>
+    <linearGradient id="morningSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFD9A0"/>
+      <stop offset="60%" stop-color="#FFE9C4"/>
+      <stop offset="100%" stop-color="#FFF6E3"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="20" fill="url(#morningSky)"/>
+  <g stroke="#FFB74D" stroke-width="5" stroke-linecap="round">
+    <line x1="100" y1="42" x2="100" y2="60"/>
+    <line x1="52" y1="60" x2="64" y2="72"/>
+    <line x1="148" y1="60" x2="136" y2="72"/>
+    <line x1="34" y1="106" x2="52" y2="106"/>
+    <line x1="166" y1="106" x2="148" y2="106"/>
+  </g>
+  <circle cx="100" cy="122" r="36" fill="#FB8C00"/>
+  <circle cx="100" cy="122" r="26" fill="#FFB300"/>
+  <path d="M0 132h200v68H0z" fill="#FFF6E3"/>
+  <path d="M0 138c26-22 46-22 70 0 20-16 40-16 60 2 22-18 46-14 70 6v54H0z" fill="#7CB342"/>
+  <path d="M0 158c30-16 52-12 76 6 24-16 46-14 68 4 18-12 38-12 56-2v34H0z" fill="#558B2F"/>
+</svg>

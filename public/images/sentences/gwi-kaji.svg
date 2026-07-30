@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="A young dog">
+  <rect width="200" height="200" rx="20" fill="#FFF8E1"/>
+  <ellipse cx="100" cy="178" rx="44" ry="7" fill="#E6D5B0"/>
+  <path d="M50 96c-4-18 4-28 14-24l10 20z" fill="#8D6E63"/>
+  <path d="M150 96c4-18-4-28-14-24l-10 20z" fill="#8D6E63"/>
+  <ellipse cx="100" cy="118" rx="44" ry="40" fill="#BCAAA4"/>
+  <ellipse cx="100" cy="134" rx="26" ry="22" fill="#EFEBE9"/>
+  <g fill="#3E2723">
+    <circle cx="84" cy="112" r="8"/>
+    <circle cx="116" cy="112" r="8"/>
+  </g>
+  <g fill="#FFFFFF">
+    <circle cx="87" cy="109" r="3"/>
+    <circle cx="119" cy="109" r="3"/>
+  </g>
+  <ellipse cx="100" cy="130" rx="10" ry="7" fill="#3E2723"/>
+  <path d="M100 137v6" stroke="#8D6E63" stroke-width="3" stroke-linecap="round"/>
+  <path d="M88 148a12 12 0 0 0 24 0z" fill="#EF9A9A"/>
+  <g fill="#FBC02D">
+    <path d="M40 60l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+    <path d="M162 68l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+  </g>
+</svg>
