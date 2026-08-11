@@ -193,11 +193,31 @@ automatic source for Jinghpaw. If you want a word added, supply the translation.
 
 ---
 
-## Colours and dark mode
+## Themes and dark mode
 
-One palette: **green / jade**. Light and dark are both defined in
-[`app/globals.css`](app/globals.css). The toggle is in the sidebar; it follows
-your operating system until you choose, and remembers your choice after.
+Two buttons in the sidebar, **independent of each other**:
+
+| Button | Controls | Set on `<html>` |
+| ------ | -------- | --------------- |
+| Swatches | Which palette — Jade or Red Panda | `data-theme="jade\|panda"` |
+| Sun / moon | Light or dark | `class="dark"` |
+
+Each theme defines **both** a light and a dark variant, so dark mode works the
+same whichever palette is on. All four combinations live in
+[`app/globals.css`](app/globals.css). Dark mode follows your operating system
+until you choose; both choices are then remembered per browser.
+
+**Jade** — the original green and gold.
+**Red Panda** — warm amber (#D97706) on cream (#FFF8F0), with the brief's
+green as the "correct" colour, a teal for links so it stays distinct from it,
+and a rose red for wrong answers that can't be confused with the amber brand.
+Amber buttons take dark brown text rather than white: white on #D97706 is only
+3.2:1, which fails accessibility at button text sizes, while dark brown reaches
+4.9:1. All four combinations were measured at 4.5:1 or better.
+
+To add a theme: add two blocks to `globals.css` (light and dark), then add it
+to `THEMES` in [`lib/theme.ts`](lib/theme.ts). The switcher cycles through
+whatever is in that list.
 
 Colours are referenced by **role**, never by name — `bg-brand`, `text-correct-text`,
 `border-wrong-dark`, `bg-card`, `text-muted-foreground`. Each role has four
@@ -207,6 +227,8 @@ variants:
 - `-dark` — the 4px bottom border / pressed edge
 - `-soft` — tinted background behind a message
 - `-text` — readable text on a page or `-soft` background
+
+Plus `-foreground`, the text ON a solid fill, chosen per theme for contrast.
 
 The `-text` split is what makes dark mode work: on a dark page a dark green is
 unreadable, so dark mode brightens `-text` while leaving the button fill alone.

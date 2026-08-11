@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 
-import { THEME_STORAGE_KEY, type ThemeMode } from "@/lib/theme";
+import { THEME_MODE_STORAGE_KEY, type ThemeMode } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 /**
@@ -31,7 +31,7 @@ export const ThemeSwitcher = ({ className }: { className?: string }) => {
     const next: ThemeMode = mode === "dark" ? "light" : "dark";
     document.documentElement.classList.toggle("dark", next === "dark");
     try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
+      window.localStorage.setItem(THEME_MODE_STORAGE_KEY, next);
     } catch {
       // Storage unavailable — the choice just won't stick between visits.
     }

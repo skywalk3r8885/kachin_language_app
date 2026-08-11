@@ -3,7 +3,7 @@ import { Nunito } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 
 import { ProgressProvider } from "@/lib/progress";
-import { themeBootstrapScript } from "@/lib/theme";
+import { DEFAULT_THEME, themeBootstrapScript } from "@/lib/theme";
 
 import "./globals.css";
 
@@ -27,10 +27,14 @@ export default function RootLayout({
     // afterSignOutUrl lives on the provider in Clerk 7 — the prop was removed
     // from <UserButton>.
     <ClerkProvider afterSignOutUrl="/">
-      <html lang="en" className={`${font.variable} h-full antialiased`}>
+      <html
+        lang="en"
+        data-theme={DEFAULT_THEME}
+        className={`${font.variable} h-full antialiased`}
+      >
         <head>
-          {/* Applies saved dark mode before first paint, so it never flashes
-              light first. */}
+          {/* Applies the saved theme and dark mode before first paint, so
+              neither flashes the default first. */}
           <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
         </head>
         <body className="flex min-h-full flex-col">

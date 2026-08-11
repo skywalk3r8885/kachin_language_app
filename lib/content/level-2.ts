@@ -59,14 +59,14 @@ export const LEVEL_2_LESSONS: Lesson[] = [
         image: "/images/words/hkam-kaja-i.svg",
       },
       {
-        token: "hkrum-tsup_lu-ai-majaw_kabu-ai",
+        token: "hkrum-zup_lu-ai-majaw_kabu-ai",
         english: "It is nice to meet",
         glosses: {
-          "hkrum-tsup": "meet",
+          "hkrum-zup": "meet",
           "lu-ai-majaw": "to",
           "kabu-ai": "It's nice",
         },
-        image: "/images/sentences/hkrum-tsup.svg",
+        image: "/images/sentences/hkrum-zup.svg",
       },
       {
         token: "ngai-na_mying_gaw_nawki_re",
@@ -120,8 +120,8 @@ export const LEVEL_2_LESSONS: Lesson[] = [
         type: "FILL_BLANK",
         id: "l2-greeting-fb-4",
         sentence: "Hkrum .... lu ai majaw kabu ai",
-        options: ["tsup", "pyaw", "hkan"],
-        answers: ["tsup"],
+        options: ["zup", "pyaw", "hkan"],
+        answers: ["zup"],
       },
       {
         type: "FILL_BLANK",
@@ -153,8 +153,8 @@ export const LEVEL_2_LESSONS: Lesson[] = [
       {
         type: "ARRANGE_WORDS",
         id: "l2-greeting-arrange-2",
-        words: ["ai", "kabu", "tsup", "hkrum", "lu", "majaw", "ai"],
-        answers: [["hkrum", "tsup", "lu", "ai", "majaw", "kabu", "ai"]],
+        words: ["ai", "kabu", "zup", "hkrum", "lu", "majaw", "ai"],
+        answers: [["hkrum", "zup", "lu", "ai", "majaw", "kabu", "ai"]],
       },
       {
         type: "ARRANGE_WORDS",

@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 
 import { GuestBadge } from "./guest-badge";
 import { SidebarItem } from "./sidebar-item";
+import { ThemeSelector } from "./theme-selector";
 import { ThemeSwitcher } from "./theme-switcher";
 
 type Props = {
@@ -67,6 +68,8 @@ export const Sidebar = ({ className }: Props) => {
           </div>
 
           <div className="flex items-center gap-x-2">
+            {/* Palette, then light/dark — the two are independent. */}
+            <ThemeSelector />
             <ThemeSwitcher />
 
             <ClerkLoading>
