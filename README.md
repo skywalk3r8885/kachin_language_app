@@ -68,6 +68,45 @@ The full grammar lives in [`lib/content/phrase.ts`](lib/content/phrase.ts).
 
 ---
 
+## Image sizes
+
+All illustrations are square and rendered with `object-contain`, so anything
+square just works. The app draws them at these CSS sizes:
+
+| Where | Drawn at |
+| ----- | -------- |
+| Teaching card | 150 px |
+| Image-choice question | up to 240 px |
+| Spelling question | up to 210 px |
+| Fill-in-the-blank | up to 190 px |
+| Vocabulary row | 64 px |
+
+**Export word and sentence images at 800 x 800 px.** That's the largest use
+(240 px) at 3x for high-density phone and laptop screens, with room to spare —
+anything bigger is wasted bytes, anything smaller goes soft on a retina screen.
+
+- **Format**: PNG with a transparent background, or WebP. SVG is ideal if your
+  artwork is vector, since it stays sharp at any size.
+- **Aspect**: square (1:1). Non-square still displays, it just won't fill the
+  frame.
+- **Weight**: aim under ~150 KB each. Next.js re-encodes and serves modern
+  formats automatically, so don't pre-optimise beyond that.
+- **Padding**: leave a little breathing room inside the square — the frames
+  have rounded corners.
+
+Two exceptions:
+
+- **Mascot** (`public/mascot.svg`) — drawn at 40 px in the sidebar and 120 px
+  on the lesson-complete screen. 512 x 512 px is plenty.
+- **Hero** (`public/hero.svg`) — drawn up to 424 px on the landing page, so
+  1200 x 1200 px.
+
+Replace a file in `public/images/words/` or `public/images/sentences/` keeping
+the same filename and it swaps straight in. If you change the extension
+(`.svg` to `.png`), update the `image:` path in the matching content file.
+
+---
+
 ## Adding recordings
 
 Files live in `public/audio/<level_Topic>/`, mirroring the folders you record
@@ -92,18 +131,18 @@ differs.
 still responds to the tap — it's simply silent. Buttons never disappear based on
 what's on disk.
 
-### Still needed
+### Checking for gaps
 
-These tokens are referenced but have no recording yet:
+Run this any time you add lessons or recordings:
 
-- `public/audio/level_2_Family/nang-kaw.mp3`
-- `public/audio/level_2_Family/ngai-na.mp3`
-- `public/audio/level_2_School/de.mp3`
+```bash
+npm run check:audio
+```
 
-Also: your source folder still has `hkraike.mp3` (with the `r`) for *parrot* —
-the copy here was renamed to `hkaike.mp3`, so rename the original before the
-next copy across. Same for `level_2_Food/ngai_shakau-hpraw_sha-ai.mp3`, renamed
-here to `…hparaw…` to match `shakau-hparaw.mp3`.
+It walks every lesson, challenge and vocabulary entry, works out which files
+they need, and lists anything missing. It knows the difference between a word
+that gets tapped (needs its own file) and one that's only typed or shown as a
+silent tile (doesn't).
 
 ---
 
@@ -126,8 +165,10 @@ lib/
     phrase.ts           The token grammar
     level-1.ts          Six single-word lessons
     level-2.ts          Six sentence lessons
+    level-3.ts          Six test-only lessons (no teaching stage)
+    level-4.ts          Six long-passage lessons + typing tests
     lessons.ts          Assembles levels; placement test
-    vocabulary.ts       Derived from level-1.ts
+    vocabulary.ts       Level 1 words + EXTRA_WORDS from Levels 2-4
     alphabet.ts         The 40 letters
     quests.ts           Achievement milestones
   progress/             Hearts, XP, streaks (see "Progress" below)
@@ -135,7 +176,8 @@ lib/
   theme.ts              Light/dark mode
   guest.ts              Skip-login cookie
 
-components/lesson/      The lesson engine and five challenge types
+components/lesson/      The lesson engine and eight challenge types
+scripts/                check-audio.mjs — finds missing recordings
 ```
 
 ---
@@ -152,7 +194,7 @@ teachPageSize: 3,
 teachShuffle: true,   // Level 2 only
 ```
 
-### The five question types
+### The eight question types
 
 | Type | What the learner does |
 | ---- | --------------------- |
@@ -160,7 +202,10 @@ teachShuffle: true,   // Level 2 only
 | `LISTEN_CHOICE` | Hears a recording, picks the word |
 | `SPELL` | Drags alphabet chunks into order — picture is the only clue |
 | `FILL_BLANK` | Picks the missing word; `answers` can list several correct ones |
-| `ARRANGE_WORDS` | Drags words into a sentence; `answers` holds every valid ordering |
+| `ARRANGE_WORDS` | Drags words into a sentence; every tile must be used |
+| `MATCH_MEANING` | Picks which of three phrases carries a meaning; each option has its own play button |
+| `BUILD_SENTENCE` | Builds a sentence from words **including distractors**, then presses Check. Plays the sentence on success |
+| `TYPE_SENTENCE` | Types the sentence, one blank per word, full stop between sentences. Plays them in order on success |
 
 `IMAGE_CHOICE` and `LISTEN_CHOICE` take a **pool** and pick the answer at
 random each attempt, so retaking a lesson tests a different word from the same
@@ -180,10 +225,31 @@ answers: [
 ]
 ```
 
-### Publishing Level 3
+### Multi-sentence teaching (Level 4)
 
-Levels 1 and 2 are live. Level 3 is an empty published-off shell in
-`lib/content/lessons.ts` — add lessons and flip `published: true`.
+A teaching card can hold more than one sentence — put the extra sentence
+tokens in `extraTokens`. They share the card's glosses, each renders on its
+own line, and each keeps its own play button because each is its own file:
+
+```ts
+{
+  token: "ngai-na_mying_gaw_nawki_re",
+  extraTokens: ["ngai-na_amyu_mying_gaw_lahtaw_re"],
+  english: "My name is Naw Ki. My family name is Lahtaw.",
+  glosses: { "ngai-na": "my", mying: "name", amyu: "family name" },
+}
+```
+
+### Typing tests are forgiving
+
+`TYPE_SENTENCE` ignores case, hyphens and spacing, so `ngai-na` accepts
+"ngai na", "ngaina" and "Ngai-Na". One blank per unit; a new line and a full
+stop per sentence.
+
+### Adding a level
+
+Levels 1-4 are all live. Add `lib/content/level-5.ts` and register it in
+`lib/content/lessons.ts`.
 
 ### ⚠️ Translations
 
@@ -193,31 +259,31 @@ automatic source for Jinghpaw. If you want a word added, supply the translation.
 
 ---
 
-## Themes and dark mode
+## Dark mode
 
-Two buttons in the sidebar, **independent of each other**:
+One palette (green / jade) with a light and a dark variant, both in
+[`app/globals.css`](app/globals.css). The sun/moon button in the sidebar
+toggles `class="dark"` on `<html>`; it follows your operating system until you
+choose, then remembers.
 
-| Button | Controls | Set on `<html>` |
-| ------ | -------- | --------------- |
-| Swatches | Which palette — Jade or Red Panda | `data-theme="jade\|panda"` |
-| Sun / moon | Light or dark | `class="dark"` |
+### The 3D look
 
-Each theme defines **both** a light and a dark variant, so dark mode works the
-same whichever palette is on. All four combinations live in
-[`app/globals.css`](app/globals.css). Dark mode follows your operating system
-until you choose; both choices are then remembered per browser.
+Depth comes from three things stacked, not one big shadow — see the
+`@layer utilities` block at the bottom of `globals.css`:
 
-**Jade** — the original green and gold.
-**Red Panda** — warm amber (#D97706) on cream (#FFF8F0), with the brief's
-green as the "correct" colour, a teal for links so it stays distinct from it,
-and a rose red for wrong answers that can't be confused with the amber brand.
-Amber buttons take dark brown text rather than white: white on #D97706 is only
-3.2:1, which fails accessibility at button text sizes, while dark brown reaches
-4.9:1. All four combinations were measured at 4.5:1 or better.
+| Class | Use on |
+| ----- | ------ |
+| `depth-card` | raised panels — lesson cards, stat tiles, list rows |
+| `depth-pop` | dialogs and anything that should float higher |
+| `depth-button` | buttons and draggable tiles (sinks when pressed) |
+| `depth-inset` | recessed wells — answer rows, progress tracks |
+| `depth-lift` | adds a hover lift; pair with `depth-card` |
 
-To add a theme: add two blocks to `globals.css` (light and dark), then add it
-to `THEMES` in [`lib/theme.ts`](lib/theme.ts). The switcher cycles through
-whatever is in that list.
+Each is a top inset highlight (the lit edge), a tight contact shadow (grounds
+it), and a wide cast shadow (gives it height). All three flex with light/dark
+through the `--highlight` / `--shadow-*` tokens, so one class works in both
+modes. The page also carries a soft vertical gradient and sits slightly darker
+than the cards, so white cards lift off it.
 
 Colours are referenced by **role**, never by name — `bg-brand`, `text-correct-text`,
 `border-wrong-dark`, `bg-card`, `text-muted-foreground`. Each role has four

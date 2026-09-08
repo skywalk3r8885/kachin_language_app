@@ -1,5 +1,7 @@
 import { LEVEL_1_LESSONS } from "./level-1";
 import { LEVEL_2_LESSONS } from "./level-2";
+import { LEVEL_3_LESSONS } from "./level-3";
+import { LEVEL_4_LESSONS } from "./level-4";
 import { resolvePhrase, type ResolvedPhrase } from "./phrase";
 import type { Lesson, Level, PlacementStep } from "./types";
 
@@ -30,9 +32,16 @@ export const LEVELS: Level[] = [
   {
     id: 3,
     title: "Level 3",
-    subtitle: "Conversation — coming soon",
-    published: false,
-    lessons: [],
+    subtitle: "Test yourself — match meanings and build sentences",
+    published: true,
+    lessons: LEVEL_3_LESSONS,
+  },
+  {
+    id: 4,
+    title: "Level 4",
+    subtitle: "Longer passages — learn them, then write them in Kachin",
+    published: true,
+    lessons: LEVEL_4_LESSONS,
   },
 ];
 
@@ -51,6 +60,24 @@ export function getLessonPhrases(lesson: Lesson): Map<string, ResolvedPhrase> {
 /** The taught phrases, in authoring order. */
 export function getTeachPhrases(lesson: Lesson): ResolvedPhrase[] {
   return lesson.teach.map((spec) => resolvePhrase(spec, lesson.audioDir));
+}
+
+/**
+ * Resolve a token a challenge refers to.
+ *
+ * Prefers the lesson's registry (so authored glosses and display overrides
+ * apply), and falls back to resolving the bare token against the lesson's
+ * audio folder — which is all a typing test needs, since the token itself
+ * already describes the words and their recordings.
+ */
+export function resolveLessonToken(
+  lesson: Lesson,
+  phrases: Map<string, ResolvedPhrase>,
+  token: string,
+): ResolvedPhrase {
+  return (
+    phrases.get(token) ?? resolvePhrase({ token, english: "" }, lesson.audioDir)
+  );
 }
 
 export function getLevel(id: number) {

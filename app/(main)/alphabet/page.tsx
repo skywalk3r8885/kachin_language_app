@@ -24,7 +24,7 @@ export default function AlphabetPage() {
         {ALPHABET_LETTERS.map(({ letter, audio }) => (
           <div
             key={letter}
-            className="flex flex-col items-center gap-2 rounded-2xl border-2 border-b-4 border-border bg-card p-4"
+            className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card depth-card p-4"
           >
             <span className="text-3xl font-bold text-brand-text">{letter}</span>
             <AudioButton src={audio} label={`Play ${letter}`} />

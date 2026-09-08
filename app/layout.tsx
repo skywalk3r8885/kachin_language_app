@@ -3,7 +3,7 @@ import { Nunito } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 
 import { ProgressProvider } from "@/lib/progress";
-import { DEFAULT_THEME, themeBootstrapScript } from "@/lib/theme";
+import { themeBootstrapScript } from "@/lib/theme";
 
 import "./globals.css";
 
@@ -29,8 +29,11 @@ export default function RootLayout({
     <ClerkProvider afterSignOutUrl="/">
       <html
         lang="en"
-        data-theme={DEFAULT_THEME}
         className={`${font.variable} h-full antialiased`}
+        // The bootstrap script below adds `dark` to this element before React
+        // hydrates, so the server and client class lists differ by design.
+        // Without this, React logs a hydration mismatch on every load.
+        suppressHydrationWarning
       >
         <head>
           {/* Applies the saved theme and dark mode before first paint, so

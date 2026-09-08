@@ -20,7 +20,7 @@ export async function Leaderboard() {
     <section className="flex flex-col gap-4">
       <h2 className="text-xl font-bold text-foreground">Leaderboard</h2>
 
-      <div className="flex flex-col gap-2 rounded-2xl border-2 border-border bg-card p-5">
+      <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card depth-card p-5">
         {entries.length === 0 && (
           <p className="text-sm text-muted-foreground">
             {userId

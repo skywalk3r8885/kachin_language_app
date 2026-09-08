@@ -31,7 +31,7 @@ export const LessonHeader = ({ hearts, progress, onExit }: Props) => (
         aria-valuemax={100}
         aria-valuenow={Math.round(progress * 100)}
         aria-label="Lesson progress"
-        className="h-4 flex-1 overflow-hidden rounded-full bg-muted"
+        className="h-4 flex-1 overflow-hidden rounded-full bg-muted depth-inset"
       >
         <div
           className="h-full rounded-full bg-correct transition-[width] duration-300 ease-out"

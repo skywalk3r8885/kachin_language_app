@@ -41,7 +41,7 @@ export default async function VocabularyTopicPage({ params }: Props) {
         {topic.words.map((word) => (
           <div
             key={word.token}
-            className="flex items-center gap-4 rounded-2xl border-2 border-border bg-card p-4"
+            className="flex items-center gap-4 rounded-2xl border border-border bg-card depth-card p-4"
           >
             {word.image && (
               <div className="relative h-16 w-16 shrink-0">

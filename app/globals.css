@@ -11,15 +11,10 @@ body,
 @custom-variant dark (&:is(.dark *));
 
 /* ---------------------------------------------------------------------------
-   COLOURS
+   COLOURS AND DEPTH
    ---------------------------------------------------------------------------
-   TWO SWITCHES, INDEPENDENT OF EACH OTHER:
-
-     data-theme="jade" | "panda"   which palette   (theme button)
-     class="dark"                  light or dark   (dark mode button)
-
-   Every theme defines BOTH a light and a dark variant, so the dark mode
-   button works identically whichever palette is selected.
+   One palette (green / jade), with a light and a dark variant. The dark mode
+   button toggles `class="dark"` on <html>; there is no theme selector.
 
    Colours are referenced by ROLE, never by name:
 
@@ -31,25 +26,18 @@ body,
 
    Each role has four variants:
      (base)  - solid fill, e.g. a button background
-     -dark   - the 4px bottom border / pressed edge
+     -dark   - the pressed edge / bottom border
      -soft   - tinted background behind a message
      -text   - readable text colour ON a page or -soft background
 
-   The -text split is what makes dark mode work: on a dark page a dark green
-   is unreadable, so dark mode brightens -text while leaving the fill alone.
-   Likewise -foreground is the text ON a solid fill, chosen for contrast
-   (amber buttons take dark brown text, not white).
-
-   Surfaces use the shadcn names (background, card, border, foreground, muted,
-   muted-foreground) so components just say bg-card / border-border and adapt
-   with no extra classes.
-
-   To add a theme: add two blocks below, then add it to THEMES in lib/theme.ts.
+   DEPTH TOKENS (the 3D look) come next to the colours because they have to
+   change with the mode: a white inner highlight reads as "lit from above" on
+   a light page, but has to be barely-there on a dark one, and shadows need to
+   be much deeper in the dark to be visible at all.
 --------------------------------------------------------------------------- */
 
-/* === JADE — light (default) ============================================== */
-:root,
-:root[data-theme="jade"] {
+/* === LIGHT (default) ===================================================== */
+:root {
   --brand: #2e7d32;
   --brand-dark: #1b5e20;
   --brand-soft: #e8f5e9;
@@ -77,25 +65,35 @@ body,
   --info-soft: #e3f2fd;
   --info-text: #1565c0;
 
-  --page: #f9fafb;
-  --background: #f9fafb;
-  --foreground: #3f3f46;
+  /* Page sits slightly deeper than the cards so white cards lift off it. */
+  --page: #eef1f5;
+  --page-tint: #e4e9f0;
+  --background: #eef1f5;
+  --foreground: #33383f;
   --card: #ffffff;
-  --card-foreground: #3f3f46;
+  --card-top: #ffffff;
+  --card-bottom: #f4f6f9;
+  --card-foreground: #33383f;
   --popover: #ffffff;
-  --popover-foreground: #3f3f46;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
+  --popover-foreground: #33383f;
+  --border: #dfe4ec;
+  --input: #dfe4ec;
+  --muted: #e9edf3;
+  --muted-foreground: #5f677a;
   --sidebar: #ffffff;
-  --sidebar-foreground: #3f3f46;
-  --sidebar-border: #e2e8f0;
+  --sidebar-foreground: #33383f;
+  --sidebar-border: #dfe4ec;
+
+  /* Depth */
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-1: 0 1px 2px rgba(20, 28, 45, 0.07);
+  --shadow-2: 0 8px 18px -6px rgba(20, 28, 45, 0.18);
+  --shadow-3: 0 20px 40px -12px rgba(20, 28, 45, 0.22);
+  --ring-edge: rgba(20, 28, 45, 0.08);
 }
 
-/* === JADE — dark ========================================================= */
-:root.dark,
-:root[data-theme="jade"].dark {
+/* === DARK ================================================================ */
+.dark {
   --brand: #2e7d32;
   --brand-dark: #14471a;
   --brand-soft: #16301c;
@@ -123,131 +121,35 @@ body,
   --info-soft: #12233a;
   --info-text: #79bdf5;
 
-  --page: #0f1613;
-  --background: #0f1613;
+  --page: #0d1411;
+  --page-tint: #0a100e;
+  --background: #0d1411;
   --foreground: #e8edea;
   --card: #18211d;
+  --card-top: #1e2823;
+  --card-bottom: #151d19;
   --card-foreground: #e8edea;
-  --popover: #18211d;
+  --popover: #1e2823;
   --popover-foreground: #e8edea;
-  --border: #2c3a34;
-  --input: #2c3a34;
-  --muted: #22302b;
+  --border: #2f3d36;
+  --input: #2f3d36;
+  --muted: #212d28;
   --muted-foreground: #9daca5;
   --sidebar: #131b17;
   --sidebar-foreground: #e8edea;
-  --sidebar-border: #2c3a34;
-}
+  --sidebar-border: #2f3d36;
 
-/* === RED PANDA — light ===================================================
-   Built from the red panda brief: primary #D97706, secondary #2E7D5A,
-   accent #F4B942, page #FFF8F0, cards #FFFFFF, text #2B2B2B.
-
-   Two deliberate adjustments for legibility, since this is aimed at kids:
-   - Amber buttons take DARK BROWN text, not white. White on #D97706 is only
-     3.2:1, which fails for button-sized text; dark brown reaches 4.9:1 and
-     reads warmer anyway.
-   - The secondary green became "correct" (it's the natural success colour),
-     so "info" is a teal that stays distinct from it, and "wrong" is a rose
-     red that can't be confused with the amber brand.
-========================================================================== */
-:root[data-theme="panda"] {
-  --brand: #d97706;
-  --brand-dark: #a85805;
-  --brand-soft: #fef0dc;
-  --brand-text: #a85805;
-  /* Dark brown, not white: 4.9:1 on the amber fill. White would be 3.2:1. */
-  --brand-foreground: #3a1c00;
-
-  --reward: #f4b942;
-  --reward-dark: #d99b1f;
-  --reward-soft: #fef6e4;
-  --reward-text: #8a5a00;
-  --reward-foreground: #3d2a00;
-
-  --correct: #2e7d5a;
-  --correct-dark: #1f5c41;
-  --correct-soft: #e6f4ee;
-  --correct-text: #1f6b4a;
-
-  --wrong: #e11d48;
-  --wrong-dark: #9f1239;
-  --wrong-soft: #ffe9ee;
-  --wrong-text: #be123c;
-
-  --info: #0f766e;
-  --info-dark: #115e59;
-  --info-soft: #e0f2f1;
-  --info-text: #0f766e;
-
-  --page: #fff8f0;
-  --background: #fff8f0;
-  --foreground: #2b2b2b;
-  --card: #ffffff;
-  --card-foreground: #2b2b2b;
-  --popover: #ffffff;
-  --popover-foreground: #2b2b2b;
-  --border: #ecdcc9;
-  --input: #ecdcc9;
-  --muted: #fdf1e3;
-  --muted-foreground: #7a6a5c;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #2b2b2b;
-  --sidebar-border: #ecdcc9;
-}
-
-/* === RED PANDA — dark ====================================================
-   Warm dark browns rather than neutral greys, so it still reads as the same
-   animal at night. Fills brighten slightly to hold their own against the
-   dark page; -text values brighten a lot so they stay readable.
-========================================================================== */
-:root[data-theme="panda"].dark {
-  --brand: #e8890b;
-  --brand-dark: #8a4b04;
-  --brand-soft: #35230f;
-  --brand-text: #f0a952;
-  --brand-foreground: #2b1500;
-
-  --reward: #f4b942;
-  --reward-dark: #b8871c;
-  --reward-soft: #332912;
-  --reward-text: #f7ce70;
-  --reward-foreground: #2a1f00;
-
-  --correct: #34936b;
-  --correct-dark: #1b4b36;
-  --correct-soft: #14291f;
-  --correct-text: #6fc79d;
-
-  --wrong: #e11d48;
-  --wrong-dark: #8b1233;
-  --wrong-soft: #331119;
-  --wrong-text: #f58ba4;
-
-  --info: #14918a;
-  --info-dark: #0a4f4a;
-  --info-soft: #102a29;
-  --info-text: #5ec9be;
-
-  --page: #1a1411;
-  --background: #1a1411;
-  --foreground: #f5ede4;
-  --card: #241c17;
-  --card-foreground: #f5ede4;
-  --popover: #241c17;
-  --popover-foreground: #f5ede4;
-  --border: #3a2e26;
-  --input: #3a2e26;
-  --muted: #2e241d;
-  --muted-foreground: #b3a294;
-  --sidebar: #1f1815;
-  --sidebar-foreground: #f5ede4;
-  --sidebar-border: #3a2e26;
+  /* Depth: highlight almost vanishes, shadows go much deeper. */
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-2: 0 10px 22px -8px rgba(0, 0, 0, 0.7);
+  --shadow-3: 0 24px 48px -14px rgba(0, 0, 0, 0.8);
+  --ring-edge: rgba(0, 0, 0, 0.5);
 }
 
 /* === Derived aliases =====================================================
-   These reference the role tokens above, so they follow whichever theme and
-   mode is active without being repeated in every block.
+   These reference the role tokens above, so they follow the mode without
+   being repeated in both blocks.
 ========================================================================== */
 :root {
   --primary: var(--brand);
@@ -271,9 +173,8 @@ body,
   --chart-4: var(--correct);
   --chart-5: var(--wrong);
 
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 }
-
 @theme inline {
   --color-brand: var(--brand);
   --color-brand-dark: var(--brand-dark);
@@ -350,20 +251,86 @@ body,
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-page text-foreground;
+    @apply text-foreground;
+    /* A soft vertical wash rather than a flat fill — gives the page a sense
+       of a lit surface, which is what the raised cards sit on. */
+    background-color: var(--page);
+    background-image: linear-gradient(180deg, var(--page) 0%, var(--page-tint) 100%);
+    background-attachment: fixed;
   }
 }
 
+/* ---------------------------------------------------------------------------
+   DEPTH UTILITIES
+   ---------------------------------------------------------------------------
+   The 3D look comes from three things stacked, not from one big shadow:
+
+     1. a top inset highlight  — the lit edge facing the light source
+     2. a tight contact shadow — grounds the element on the surface below
+     3. a wide soft shadow     — the cast shadow that gives it height
+
+   Every value flexes with light/dark via the tokens above, so a card reads as
+   raised in both modes without a second set of classes.
+--------------------------------------------------------------------------- */
 @layer utilities {
+  /* A raised panel. Use with bg-card. */
+  .depth-card {
+    background-image: linear-gradient(180deg, var(--card-top), var(--card-bottom));
+    box-shadow: var(--highlight), var(--shadow-1), var(--shadow-2);
+  }
+
+  /* Sits higher — dialogs, the lesson complete panel. */
+  .depth-pop {
+    background-image: linear-gradient(180deg, var(--card-top), var(--card-bottom));
+    box-shadow: var(--highlight), var(--shadow-1), var(--shadow-3);
+  }
+
+  /* Buttons and tiles: the same stack, tuned tighter. */
+  .depth-button {
+    box-shadow: var(--highlight), var(--shadow-1), var(--shadow-2);
+  }
+
+  /* Pressed — drop the cast shadow so the element sinks into the page. */
+  .depth-button:active:not(:disabled) {
+    box-shadow: var(--highlight), var(--shadow-1);
+  }
+
+  /* Recessed: input wells, answer rows, progress tracks. */
+  .depth-inset {
+    box-shadow:
+      inset 0 2px 4px var(--ring-edge),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  /* Lifts on hover. Pair with depth-card on anything clickable. */
+  .depth-lift {
+    transition:
+      transform 150ms ease,
+      box-shadow 150ms ease;
+  }
+  .depth-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--highlight), var(--shadow-1), var(--shadow-3);
+  }
+
   /* Tap/drag tiles must never start a text selection. */
   .no-select {
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .depth-lift,
+  .depth-lift:hover {
+    transition: none;
+    transform: none;
   }
 }

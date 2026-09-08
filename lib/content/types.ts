@@ -11,7 +11,7 @@ import type { PhraseSpec } from "./phrase";
  * convention. See lib/content/phrase.ts for the full grammar.
  */
 
-export type LevelId = 1 | 2 | 3;
+export type LevelId = 1 | 2 | 3 | 4;
 
 /**
  * Pick the word that matches the picture.
@@ -76,12 +76,69 @@ export type ArrangeWordsChallenge = {
   target?: string;
 };
 
+/**
+ * Pick which of three Kachin phrases matches an English meaning.
+ *
+ * Every option carries a play button, so the learner can listen to all three
+ * before deciding — that listening is the point of the exercise.
+ */
+export type MatchMeaningChallenge = {
+  type: "MATCH_MEANING";
+  id: string;
+  /** Shown to the learner, e.g. 'Which phrase below is matched with "…"?' */
+  question: string;
+  /** Phrase tokens, in the order they should appear. */
+  options: string[];
+  /** Which token is right. */
+  answer: string;
+};
+
+/**
+ * Build a sentence from scattered words.
+ *
+ * Unlike ARRANGE_WORDS, the bank holds distractors that must be left out, so
+ * the learner presses Check when they think they're done rather than the
+ * engine auto-checking on the last tile.
+ *
+ * On success the full sentence plays, and a replay button stays available.
+ */
+export type BuildSentenceChallenge = {
+  type: "BUILD_SENTENCE";
+  id: string;
+  /** Phrase token of the correct sentence — supplies the answer and audio. */
+  target: string;
+  /** Every word offered, including the ones that aren't needed. */
+  words: string[];
+};
+
+/**
+ * Type a sentence in Kachin, one blank per word.
+ *
+ * `target` may hold several sentences (its units split on "."), which render
+ * on separate lines with a full stop after each. On success the sentences play
+ * in order, and a replay button stays available.
+ */
+export type TypeSentenceChallenge = {
+  type: "TYPE_SENTENCE";
+  id: string;
+  /** The English to translate. */
+  prompt: string;
+  /**
+   * Sentence tokens making up the answer, in order. Each is one sentence and
+   * one recording; each unit inside it is one blank.
+   */
+  answer: string[];
+};
+
 export type Challenge =
   | ImageChoiceChallenge
   | ListenChoiceChallenge
   | SpellChallenge
   | FillBlankChallenge
-  | ArrangeWordsChallenge;
+  | ArrangeWordsChallenge
+  | MatchMeaningChallenge
+  | BuildSentenceChallenge
+  | TypeSentenceChallenge;
 
 export type ChallengeType = Challenge["type"];
 

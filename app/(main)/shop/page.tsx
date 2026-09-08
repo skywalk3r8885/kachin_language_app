@@ -56,7 +56,7 @@ export default function ShopPage() {
         </p>
       </div>
 
-      <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border-2 border-b-4 border-border bg-card p-6 sm:flex-row">
+      <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-border bg-card depth-card p-6 sm:flex-row">
         <div className="flex items-center gap-4">
           <HeartIcon className="h-12 w-12" />
           <div>

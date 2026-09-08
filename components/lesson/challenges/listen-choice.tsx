@@ -84,7 +84,7 @@ export const ListenChoice = ({ question, pool, onCorrect, onWrong, locked }: Pro
               onClick={() => handlePick(phrase)}
               disabled={locked || isWrong}
               className={cn(
-                "no-select rounded-2xl border-2 border-b-4 px-6 py-4 text-lg font-bold transition-colors",
+                "no-select rounded-2xl border-2 border-b-4 px-6 py-4 text-lg font-bold transition-colors depth-button",
                 !isWrong &&
                   !isCorrect &&
                   "border-border bg-card text-foreground hover:bg-muted active:border-b-2",

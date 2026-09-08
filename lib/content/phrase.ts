@@ -48,6 +48,12 @@ export type PhraseSpec = {
    * Used when a word is only recorded under another topic.
    */
   audioDir?: string;
+  /**
+   * Further sentence tokens taught on the same card (Level 4 teaches two or
+   * three sentences together). Each gets its own line and its own play button;
+   * they share the glosses above.
+   */
+  extraTokens?: string[];
 };
 
 export type ResolvedUnit = {
@@ -70,6 +76,8 @@ export type ResolvedPhrase = {
   image?: string;
   /** True when the phrase is a single unit, so there's nothing to break down. */
   single: boolean;
+  /** Further sentences on the same card, resolved the same way. */
+  extra: ResolvedPhrase[];
 };
 
 /** "ka-ang" -> "ka ang" */
@@ -127,6 +135,14 @@ export function resolvePhrase(spec: PhraseSpec, audioDir: string): ResolvedPhras
     units,
     image: spec.image,
     single: units.length === 1,
+    // Extra sentences reuse the same glosses and displays, so a word means the
+    // same thing wherever it appears on the card.
+    extra: (spec.extraTokens ?? []).map((token) =>
+      resolvePhrase(
+        { ...spec, token, extraTokens: undefined, image: undefined },
+        dir,
+      ),
+    ),
   };
 }
 

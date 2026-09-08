@@ -10,13 +10,20 @@ import { ExitDialog, NoHeartsDialog } from "./lesson-dialogs";
 import { LessonHeader } from "./lesson-header";
 import { TeachStage } from "./teach-stage";
 import { ArrangeWords } from "./challenges/arrange-words";
+import { BuildSentence } from "./challenges/build-sentence";
+import { MatchMeaning } from "./challenges/match-meaning";
+import { TypeSentence } from "./challenges/type-sentence";
 import { FillBlank } from "./challenges/fill-blank";
 import { ImageChoice } from "./challenges/image-choice";
 import { ListenChoice } from "./challenges/listen-choice";
 import { Spell } from "./challenges/spell";
 
 import { playCompleteSound, playCorrectSound, playWrongSound } from "@/lib/audio";
-import { getLessonPhrases, getTeachPhrases } from "@/lib/content/lessons";
+import {
+  getLessonPhrases,
+  getTeachPhrases,
+  resolveLessonToken,
+} from "@/lib/content/lessons";
 import { POINTS_PER_CORRECT, useProgress } from "@/lib/progress";
 import type { Lesson } from "@/lib/content/types";
 import type { ResolvedPhrase } from "@/lib/content/phrase";
@@ -125,6 +132,9 @@ export const LessonRunner = ({ lesson }: Props) => {
   const lookup = (tokens: string[]) =>
     tokens.map((token) => phrases.get(token)).filter(Boolean) as ResolvedPhrase[];
 
+  /** Resolve a token even when it isn't in the lesson's registry. */
+  const resolve = (token: string) => resolveLessonToken(lesson, phrases, token);
+
   return (
     <>
       <LessonHeader
@@ -183,6 +193,36 @@ export const LessonRunner = ({ lesson }: Props) => {
                 target={challenge.target ? phrases.get(challenge.target) : undefined}
                 onCorrect={handleCorrect}
                 onWrong={handleWrong}
+                locked={status === "correct"}
+              />
+            )}
+
+            {challenge.type === "MATCH_MEANING" && (
+              <MatchMeaning
+                question={challenge.question}
+                options={lookup(challenge.options)}
+                answerToken={challenge.answer}
+                onCorrect={handleCorrect}
+                onWrong={handleWrong}
+                locked={status === "correct"}
+              />
+            )}
+
+            {challenge.type === "BUILD_SENTENCE" && (
+              <BuildSentence
+                target={resolve(challenge.target)}
+                words={challenge.words}
+                onCorrect={handleCorrect}
+                onWrong={handleWrong}
+                locked={status === "correct"}
+              />
+            )}
+
+            {challenge.type === "TYPE_SENTENCE" && (
+              <TypeSentence
+                prompt={challenge.prompt}
+                sentences={challenge.answer.map(resolve)}
+                onCorrect={handleCorrect}
                 locked={status === "correct"}
               />
             )}

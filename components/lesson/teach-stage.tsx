@@ -56,7 +56,7 @@ export const TeachStage = ({
         {visible.map((phrase) => (
           <div
             key={phrase.token}
-            className="flex flex-col items-center gap-3 rounded-2xl border-2 border-b-4 border-border bg-card p-5"
+            className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-card depth-card p-5"
           >
             {phrase.image && (
               <div className="relative h-[150px] w-[150px]">
@@ -73,10 +73,22 @@ export const TeachStage = ({
               {phrase.english}
             </p>
 
-            <PhraseLine
-              phrase={phrase}
-              size={phrase.units.length > 3 ? "md" : "lg"}
-            />
+            {/* The main sentence, then any further sentences taught with it —
+                each keeps its own play button because each is its own file. */}
+            <div className="flex flex-col items-center gap-3">
+              <PhraseLine
+                phrase={phrase}
+                size={phrase.units.length > 3 ? "md" : "lg"}
+              />
+
+              {phrase.extra.map((sentence) => (
+                <PhraseLine
+                  key={sentence.token}
+                  phrase={sentence}
+                  size={sentence.units.length > 3 ? "md" : "lg"}
+                />
+              ))}
+            </div>
           </div>
         ))}
       </div>

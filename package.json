@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "db:push": "drizzle-kit push",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "check:audio": "node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/check-audio.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.3.0",

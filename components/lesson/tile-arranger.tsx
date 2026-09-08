@@ -28,9 +28,17 @@ type Props = {
   /** The pool, in correct order — this component shuffles it. */
   items: string[];
   /** Fired once every tile has been placed, with the learner's ordering. */
-  onFull: (order: string[]) => void;
-  /** How the completed row should be marked. Ignored until the row is full. */
+  onFull?: (order: string[]) => void;
+  /** Fired on every change, whether or not every tile has been used. */
+  onOrderChange?: (order: string[]) => void;
+  /** How the row should be marked. */
   marking: "none" | "correct" | "wrong";
+  /**
+   * By default marking only shows once every tile is placed, which suits
+   * exercises where all tiles belong in the answer. Set this when the bank
+   * holds distractors and the learner decides when they're done.
+   */
+  alwaysMark?: boolean;
   disabled?: boolean;
   placeholder?: string;
   /** Bigger tiles for whole words; smaller for spelling chunks. */
@@ -47,7 +55,9 @@ type Props = {
 export const TileArranger = ({
   items,
   onFull,
+  onOrderChange,
   marking,
+  alwaysMark = false,
   disabled = false,
   placeholder = "Tap or drag the tiles here, in order",
   size = "md",
@@ -59,12 +69,15 @@ export const TileArranger = ({
 
   const bank = tiles.filter((tile) => !placed.some((p) => p.id === tile.id));
   const full = placed.length === tiles.length;
-  const frozen = disabled || (full && marking === "correct");
+  /** Whether the marking colours apply right now. */
+  const marked = alwaysMark ? placed.length > 0 : full;
+  const frozen = disabled || (marked && marking === "correct");
 
   const update = (next: Tile[]) => {
     setPlaced(next);
+    onOrderChange?.(next.map((tile) => tile.text));
     if (next.length === tiles.length) {
-      onFull(next.map((tile) => tile.text));
+      onFull?.(next.map((tile) => tile.text));
     }
   };
 
@@ -117,10 +130,10 @@ export const TileArranger = ({
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => handleDrop(event, placed.length)}
         className={cn(
-          "flex min-h-[76px] w-full max-w-[560px] flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-3 transition-colors",
-          (!full || marking === "none") && "border-border bg-card",
-          full && marking === "correct" && "border-correct bg-correct-soft",
-          full && marking === "wrong" && "border-wrong bg-wrong-soft",
+          "flex min-h-[76px] w-full max-w-[560px] flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-3 transition-colors depth-inset",
+          (!marked || marking === "none") && "border-border bg-card",
+          marked && marking === "correct" && "border-correct bg-correct-soft",
+          marked && marking === "wrong" && "border-wrong bg-wrong-soft",
         )}
       >
         {placed.length === 0 && (
@@ -144,11 +157,11 @@ export const TileArranger = ({
             }}
             onClick={() => removeTile(index)}
             className={cn(
-              "no-select cursor-grab rounded-xl border-2 border-b-4 bg-card font-bold text-foreground transition active:cursor-grabbing",
+              "no-select cursor-grab rounded-xl border-2 border-b-4 bg-card font-bold text-foreground transition depth-button active:cursor-grabbing",
               tileClass,
-              (!full || marking === "none") && "border-border",
-              full && marking === "correct" && "border-correct-dark text-correct-text",
-              full && marking === "wrong" && "border-wrong-dark text-wrong-text",
+              (!marked || marking === "none") && "border-border",
+              marked && marking === "correct" && "border-correct-dark text-correct-text",
+              marked && marking === "wrong" && "border-wrong-dark text-wrong-text",
               dragging === tile.id && "opacity-40",
             )}
           >
@@ -172,7 +185,7 @@ export const TileArranger = ({
             onClick={() => placeTile(tile)}
             disabled={frozen}
             className={cn(
-              "no-select cursor-grab rounded-xl border-2 border-b-4 border-border bg-card font-bold text-foreground transition hover:bg-muted active:cursor-grabbing active:border-b-2",
+              "no-select cursor-grab rounded-xl border-2 border-b-4 border-border bg-card font-bold text-foreground transition depth-button hover:bg-muted active:cursor-grabbing active:border-b-2",
               tileClass,
               dragging === tile.id && "opacity-40",
             )}

@@ -74,6 +74,41 @@ export async function playAudio(src: string): Promise<boolean> {
   }
 }
 
+/**
+ * Play several recordings back to back — used where an answer spans more than
+ * one sentence, since each sentence is its own file.
+ *
+ * Starting a new sequence cancels any sequence already running, so a second
+ * tap doesn't leave two overlapping playlists going.
+ */
+let sequenceToken = 0;
+
+export async function playAudioSequence(srcs: string[]): Promise<void> {
+  const mine = ++sequenceToken;
+
+  for (const src of srcs) {
+    if (mine !== sequenceToken) return;
+
+    const started = await playAudio(src);
+    if (!started) continue;
+
+    const element = elementCache.get(src);
+    if (!element) continue;
+
+    await new Promise<void>((resolve) => {
+      const done = () => {
+        element.removeEventListener("ended", done);
+        element.removeEventListener("pause", done);
+        resolve();
+      };
+      element.addEventListener("ended", done);
+      // A newer tap calls stopAudio(), which pauses — treat that as finished
+      // so we don't hang here forever.
+      element.addEventListener("pause", done);
+    });
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Sound effects
 // ---------------------------------------------------------------------------

@@ -95,7 +95,7 @@ export const FillBlank = ({
               onClick={() => handlePick(option)}
               disabled={locked || Boolean(chosen) || isWrong}
               className={cn(
-                "no-select rounded-2xl border-2 border-b-4 px-4 py-4 text-lg font-bold transition-colors",
+                "no-select rounded-2xl border-2 border-b-4 px-4 py-4 text-lg font-bold transition-colors depth-button",
                 !isWrong &&
                   !isCorrect &&
                   "border-border bg-card text-foreground hover:bg-muted active:border-b-2",

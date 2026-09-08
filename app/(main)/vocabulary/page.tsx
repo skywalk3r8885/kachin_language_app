@@ -22,7 +22,7 @@ export default function VocabularyPage() {
           <Link
             key={topic.id}
             href={`/vocabulary/${topic.id}`}
-            className="flex flex-col gap-2 rounded-2xl border-2 border-b-4 border-border bg-card p-5 transition hover:border-brand/40 hover:bg-brand-soft/40"
+            className="flex flex-col gap-2 rounded-2xl border border-border bg-card depth-card depth-lift p-5 hover:border-brand/40 hover:bg-brand-soft/40"
           >
             <span className="text-3xl leading-9" aria-hidden="true">
               {topic.icon}

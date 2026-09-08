@@ -62,7 +62,7 @@ export function AchievementsStats() {
       </div>
 
       {/* Overall completion */}
-      <section className="rounded-2xl border-2 border-b-4 border-border bg-card p-6">
+      <section className="rounded-2xl border border-border bg-card depth-card p-6">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-xl font-bold text-foreground">Course progress</h2>
           <span className="font-bold text-brand-text">{completionPercent}%</span>
@@ -72,7 +72,7 @@ export function AchievementsStats() {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={completionPercent}
-          className="h-4 overflow-hidden rounded-full bg-muted"
+          className="h-4 overflow-hidden rounded-full bg-muted depth-inset"
         >
           <div
             className="h-full rounded-full bg-brand transition-[width] duration-500"
@@ -121,7 +121,7 @@ export function AchievementsStats() {
                     {quest.description}
                   </p>
 
-                  <div className="h-2.5 overflow-hidden rounded-full bg-muted">
+                  <div className="h-2.5 overflow-hidden rounded-full bg-muted depth-inset">
                     <div
                       className={cn(
                         "h-full rounded-full transition-[width] duration-500",
@@ -155,7 +155,7 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border-2 border-b-4 border-border bg-card p-5">
+    <div className="flex items-center gap-3 rounded-2xl border border-border bg-card depth-card p-5">
       {icon}
       <div>
         <p className="text-2xl font-bold text-foreground">{value}</p>
