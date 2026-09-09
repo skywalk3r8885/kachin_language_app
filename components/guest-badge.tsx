@@ -5,38 +5,48 @@ import { useEffect, useSyncExternalStore } from "react";
 import { SignInButton, SignUpButton, useAuth } from "@clerk/nextjs";
 
 import { Button } from "@/components/ui/button";
-import { disableGuestMode, isGuest, subscribeToGuestMode } from "@/lib/guest";
+import {
+  endGuestSession,
+  getGuestName,
+  isGuest,
+  subscribeToGuestMode,
+} from "@/lib/guest";
 
 /**
- * Shown in the sidebar to someone browsing as a guest, so they always have a
- * way into a real account — and a way to see that their progress is only
- * saved on this device.
+ * Shown in the sidebar to someone browsing as a guest: who they're playing as,
+ * and a way into a real account.
  */
 export const GuestBadge = () => {
   const { isSignedIn, isLoaded } = useAuth();
   const router = useRouter();
 
   const guest = useSyncExternalStore(subscribeToGuestMode, isGuest, () => false);
+  const name = useSyncExternalStore(
+    subscribeToGuestMode,
+    getGuestName,
+    () => null,
+  );
 
-  // A signed-in user is never a guest, even if the cookie lingers. Clearing it
-  // notifies the store, which re-renders this — no local state to keep in sync.
+  // A signed-in user is never a guest, even if the cookies linger. Clearing
+  // them notifies the store, which re-renders this — no local state to sync.
   useEffect(() => {
     if (isLoaded && isSignedIn && isGuest()) {
-      disableGuestMode();
+      endGuestSession();
     }
   }, [isLoaded, isSignedIn]);
 
   if (!guest || isSignedIn) return null;
 
   const leaveGuestMode = () => {
-    disableGuestMode();
+    endGuestSession();
     router.refresh();
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border-2 border-border bg-muted p-3">
+    <div className="flex flex-col gap-2 rounded-xl border border-border bg-muted p-3">
       <p className="text-xs font-semibold text-muted-foreground">
-        Browsing as a guest. Progress is saved on this device only.
+        Playing as{" "}
+        <span className="break-words text-foreground">{name ?? "Guest"}</span>
       </p>
 
       <div className="flex gap-2">

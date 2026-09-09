@@ -14,7 +14,7 @@ import { useProgress } from "@/lib/progress";
 import type { LevelId } from "@/lib/content/types";
 
 export default function PlacementPage() {
-  const { chooseLevel } = useProgress();
+  const { chooseLevel, skipPlacement } = useProgress();
   const [stepId, setStepId] = useState(PLACEMENT_FIRST_STEP);
   const [result, setResult] = useState<LevelId | null>(null);
 
@@ -97,7 +97,12 @@ export default function PlacementPage() {
         </Button>
       </div>
 
-      <Link href="/learn" className="text-sm font-semibold text-muted-foreground underline">
+      {/* Skipping still counts as taking it, so nobody is sent back here. */}
+      <Link
+        href="/learn"
+        onClick={skipPlacement}
+        className="text-sm font-semibold text-muted-foreground underline"
+      >
         Skip this
       </Link>
     </div>

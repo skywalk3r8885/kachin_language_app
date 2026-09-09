@@ -1,8 +1,7 @@
-import { auth } from "@clerk/nextjs/server";
 import { Flame } from "lucide-react";
 
 import { JadeGem } from "@/components/icons";
-import { fetchLeaderboard } from "@/lib/progress/actions";
+import { currentIdentity, fetchLeaderboard } from "@/lib/progress/actions";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,7 +12,8 @@ import { cn } from "@/lib/utils";
  * they see an invitation to sign in instead of an empty board.
  */
 export async function Leaderboard() {
-  const { userId } = await auth();
+  // Works for guests too — their identity is a cookie, not a Clerk session.
+  const identity = await currentIdentity();
   const entries = await fetchLeaderboard(10);
 
   return (
@@ -23,14 +23,14 @@ export async function Leaderboard() {
       <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card depth-card p-5">
         {entries.length === 0 && (
           <p className="text-sm text-muted-foreground">
-            {userId
+            {identity
               ? "No scores yet — finish a lesson to be the first on the board."
-              : "Sign in to have your points counted and see how you compare with other learners."}
+              : "Start learning to have your points counted and see how you compare with other learners."}
           </p>
         )}
 
         {entries.map((entry, index) => {
-          const isYou = entry.userId === userId;
+          const isYou = entry.userId === identity?.id;
 
           return (
             <div

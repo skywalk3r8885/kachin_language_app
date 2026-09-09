@@ -314,14 +314,38 @@ with the same filename and it just works.
 
 ## Guest mode and sign-in
 
-**Skip login** sets a `kla_guest` cookie that `proxy.ts` accepts in place of a
-Clerk session. Signing in still works exactly as before and takes precedence —
-guest mode only removes the requirement. Guests see a badge in the sidebar with
-Sign in / Sign up buttons, and the cookie is cleared automatically once they
-have a real session.
+**Skip login** goes to `/welcome`, where the visitor types a name. That name is
+their whole identity — it labels their database row and shows on the
+leaderboard, exactly as a Clerk account name would. They then go straight to
+the placement test.
 
-To require accounts again, delete the guest check in
-[`proxy.ts`](proxy.ts) and remove `<GuestButton />` from the landing page.
+A guest gets two cookies (see [`lib/guest.ts`](lib/guest.ts)):
+
+| Cookie | Holds |
+| ------ | ----- |
+| `kla_guest_id` | a random UUID — their key in the database |
+| `kla_guest_name` | the name they typed |
+
+`proxy.ts` lets a valid guest id through in place of a Clerk session. Signing
+in still works and takes precedence; the cookies are cleared automatically once
+someone has a real session.
+
+Names are capped at 20 characters and stripped of control characters and
+invisible bidi/zero-width marks, so a name can't break a layout. Tabs and
+newlines become spaces rather than being deleted, so words don't get glued
+together. React escapes the text on render, so this is about layout, not XSS.
+
+**A guest id isn't a security boundary.** It's a random UUID in a
+client-readable cookie, and it guards nothing but that guest's own progress.
+Clearing cookies means starting fresh — that's the trade for not asking anyone
+to sign up.
+
+### Everyone takes the placement test once
+
+[`components/placement-gate.tsx`](components/placement-gate.tsx) sends any
+learner whose `placementSeen` is false to `/placement`, wherever they landed.
+Finishing it records a level; "Skip this" records no level but still marks it
+seen, so nobody is bounced there twice.
 
 ---
 
@@ -332,8 +356,9 @@ automatically:
 
 | Who | Where progress lives |
 | --- | -------------------- |
-| **Guests** (Skip login) | `localStorage` — this device only |
-| **Signed-in learners** | Neon Postgres, with `localStorage` as a cache |
+| **Guests** (Skip login, named) | Neon Postgres under `guest:<uuid>`, with `localStorage` as a cache |
+| **Signed-in learners** | Neon Postgres under their Clerk id, same caching |
+| **Anyone with neither yet** | `localStorage` only |
 
 ```
 lib/progress/

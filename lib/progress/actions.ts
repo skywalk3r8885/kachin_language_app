@@ -1,11 +1,17 @@
 "use server";
 
-import { desc } from "drizzle-orm";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
+import { cookies } from "next/headers";
 import { auth, currentUser } from "@clerk/nextjs/server";
 
 import { db } from "@/lib/db";
 import { userProgress } from "@/lib/db/schema";
+import {
+  GUEST_ID_COOKIE,
+  GUEST_NAME_COOKIE,
+  isGuestId,
+  sanitiseName,
+} from "@/lib/guest";
 import type { LevelId } from "@/lib/content/types";
 
 import { PROGRESS_VERSION, type Progress } from "./types";
@@ -13,11 +19,45 @@ import { PROGRESS_VERSION, type Progress } from "./types";
 /**
  * Server actions backing the database store.
  *
- * Every one of these is a no-op when there's no database or no signed-in user,
- * so the app degrades cleanly to browser-only storage rather than erroring.
- * The client never passes a user id — it's read from the Clerk session here,
- * so one learner can't read or write another's row.
+ * Every one is a no-op when there's no database and no identity, so the app
+ * degrades cleanly to browser-only storage rather than erroring.
+ *
+ * The client never passes an id — it's read from the Clerk session or the
+ * guest cookie here, so one learner can't read or write another's row.
  */
+
+export type Identity = {
+  /** Clerk user id, or "guest:<uuid>". */
+  id: string;
+  name: string;
+};
+
+/**
+ * Who is asking. A Clerk session always wins; a guest cookie is the fallback.
+ *
+ * The guest id is only trusted as far as its shape — it's a random UUID the
+ * browser generated, guarding nothing but that guest's own progress.
+ */
+export async function currentIdentity(): Promise<Identity | null> {
+  const { userId } = await auth();
+
+  if (userId) {
+    const user = await currentUser();
+    return {
+      id: userId,
+      name: user?.firstName ?? user?.username ?? user?.fullName ?? "Learner",
+    };
+  }
+
+  const jar = await cookies();
+  const guestId = jar.get(GUEST_ID_COOKIE)?.value;
+  if (!isGuestId(guestId)) return null;
+
+  const rawName = jar.get(GUEST_NAME_COOKIE)?.value ?? "";
+  const name = sanitiseName(decodeURIComponent(rawName));
+
+  return { id: `guest:${guestId}`, name: name || "Guest" };
+}
 
 function rowToProgress(row: typeof userProgress.$inferSelect): Progress {
   return {
@@ -28,22 +68,23 @@ function rowToProgress(row: typeof userProgress.$inferSelect): Progress {
     lastActiveDate: row.lastActiveDate,
     completedLessons: row.completedLessons ?? [],
     placementLevel: (row.placementLevel as LevelId | null) ?? null,
+    placementSeen: row.placementSeen,
     heartsUpdatedAt: row.heartsUpdatedAt.toISOString(),
   };
 }
 
-/** The signed-in learner's saved progress, or null if there's nothing to read. */
+/** The learner's saved progress, or null if there's nothing to read. */
 export async function loadServerProgress(): Promise<Progress | null> {
   if (!db) return null;
 
-  const { userId } = await auth();
-  if (!userId) return null;
+  const identity = await currentIdentity();
+  if (!identity) return null;
 
   try {
     const [row] = await db
       .select()
       .from(userProgress)
-      .where(eq(userProgress.userId, userId))
+      .where(eq(userProgress.userId, identity.id))
       .limit(1);
 
     return row ? rowToProgress(row) : null;
@@ -57,23 +98,20 @@ export async function loadServerProgress(): Promise<Progress | null> {
 export async function saveServerProgress(progress: Progress): Promise<boolean> {
   if (!db) return false;
 
-  const { userId } = await auth();
-  if (!userId) return false;
+  const identity = await currentIdentity();
+  if (!identity) return false;
 
   try {
-    const user = await currentUser();
-    const displayName =
-      user?.firstName ?? user?.username ?? user?.fullName ?? "Learner";
-
     const values = {
-      userId,
-      displayName,
+      userId: identity.id,
+      displayName: identity.name,
       hearts: progress.hearts,
       points: progress.points,
       streakCount: progress.streakCount,
       lastActiveDate: progress.lastActiveDate,
       completedLessons: progress.completedLessons,
       placementLevel: progress.placementLevel,
+      placementSeen: progress.placementSeen,
       heartsUpdatedAt: new Date(progress.heartsUpdatedAt),
       updatedAt: new Date(),
     };
@@ -96,7 +134,7 @@ export type LeaderboardEntry = {
   streakCount: number;
 };
 
-/** Top learners by points. Empty when there's no database yet. */
+/** Top learners by points — guests included. Empty without a database. */
 export async function fetchLeaderboard(limit = 10): Promise<LeaderboardEntry[]> {
   if (!db) return [];
 

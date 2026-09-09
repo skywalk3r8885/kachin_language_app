@@ -1,24 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import { enableGuestMode } from "@/lib/guest";
 
-/** "Skip login" — starts learning without an account. */
-export const GuestButton = () => {
-  const router = useRouter();
-
-  const start = () => {
-    enableGuestMode();
-    // Refresh so the middleware sees the new cookie on the next request.
-    router.push("/learn");
-    router.refresh();
-  };
-
-  return (
-    <Button size="lg" variant="secondaryOutline" className="w-full" onClick={start}>
-      Skip login — just start learning
-    </Button>
-  );
-};
+/**
+ * "Skip login" — goes to the name step rather than straight into the app,
+ * because a guest still needs a name for the leaderboard.
+ */
+export const GuestButton = () => (
+  <Button size="lg" variant="secondaryOutline" className="w-full" asChild>
+    <Link href="/welcome">Skip login — just start learning</Link>
+  </Button>
+);

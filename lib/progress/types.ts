@@ -13,6 +13,12 @@ export type Progress = {
   completedLessons: string[];
   /** Level suggested by the placement test; null until they take it. */
   placementLevel: LevelId | null;
+  /**
+   * True once they've been through the placement test, even if they skipped
+   * it. Separate from placementLevel so skipping isn't recorded as a result,
+   * and so first-time learners are sent there exactly once.
+   */
+  placementSeen: boolean;
   /** ISO timestamp the hearts clock last ticked from. */
   heartsUpdatedAt: string;
 };
@@ -39,6 +45,7 @@ export function createInitialProgress(): Progress {
     lastActiveDate: null,
     completedLessons: [],
     placementLevel: null,
+    placementSeen: false,
     heartsUpdatedAt: new Date().toISOString(),
   };
 }
@@ -46,9 +53,9 @@ export function createInitialProgress(): Progress {
 /**
  * Where progress lives.
  *
- * Today this is backed by localStorage (lib/progress/local-store.ts). To move
- * to Neon + Drizzle, write a second implementation whose methods call server
- * actions, and swap which one provider.tsx imports. No screen changes.
+ * Guests and signed-in learners both sync to Neon via lib/progress/
+ * synced-store.ts, with localStorage as a write-through cache; anyone without
+ * an identity at all stays purely local.
  */
 export interface ProgressStore {
   load(): Promise<Progress>;

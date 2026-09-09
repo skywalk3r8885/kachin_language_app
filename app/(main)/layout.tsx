@@ -1,5 +1,6 @@
 import { Sidebar } from "@/components/sidebar";
 import { MobileHeader } from "@/components/mobile-header";
+import { PlacementGate } from "@/components/placement-gate";
 import { StatsBar } from "@/components/stats-bar";
 
 type Props = {
@@ -9,6 +10,8 @@ type Props = {
 const MainLayout = ({ children }: Props) => {
   return (
     <>
+      {/* First visit goes to the placement test, wherever they landed. */}
+      <PlacementGate />
       <MobileHeader />
       <Sidebar className="hidden lg:flex" />
 

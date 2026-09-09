@@ -7,8 +7,11 @@ import {
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { useAuth } from "@clerk/nextjs";
+
+import { isGuest, subscribeToGuestMode } from "@/lib/guest";
 
 import type { LevelId } from "@/lib/content/types";
 
@@ -38,7 +41,10 @@ type ProgressContextValue = {
   finishLesson: (lessonId: string) => void;
   /** Returns false when they can't afford it or hearts are already full. */
   refillHearts: () => boolean;
+  /** Record the placement result and mark the test as done. */
   chooseLevel: (level: LevelId) => void;
+  /** Mark the test as done without recording a level. */
+  skipPlacement: () => void;
   reset: () => void;
 };
 
@@ -47,16 +53,22 @@ const ProgressContext = createContext<ProgressContextValue | null>(null);
 export function ProgressProvider({ children }: { children: React.ReactNode }) {
   const { isSignedIn, isLoaded: authLoaded } = useAuth();
 
+  // Guests have an identity too (a cookie), so they sync like anyone else.
+  const guest = useSyncExternalStore(subscribeToGuestMode, isGuest, () => false);
+
   const [progress, setProgress] = useState<Progress>(createInitialProgress);
   const [loaded, setLoaded] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
   /**
-   * Signed-in learners sync to the database; guests stay on this device.
-   * Switching accounts swaps the store and reloads, so one person's progress
+   * Anyone with an identity — a Clerk session or a guest cookie — syncs to the
+   * database. Someone who has neither yet stays purely local.
+   *
+   * Switching identity swaps the store and reloads, so one person's progress
    * never leaks into another's session.
    */
-  const store: ProgressStore = isSignedIn ? syncedProgressStore : localProgressStore;
+  const store: ProgressStore =
+    isSignedIn || guest ? syncedProgressStore : localProgressStore;
 
   useEffect(() => {
     // Wait for Clerk, or we'd load from the wrong store and immediately redo it.
@@ -126,7 +138,18 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
 
   const chooseLevel = useCallback(
     (level: LevelId) =>
-      mutate((current) => rules.setPlacementLevel(current, level)),
+      mutate((current) => ({
+        ...rules.setPlacementLevel(current, level),
+        placementSeen: true,
+      })),
+    [mutate],
+  );
+
+  const skipPlacement = useCallback(
+    () =>
+      mutate((current) =>
+        current.placementSeen ? current : { ...current, placementSeen: true },
+      ),
     [mutate],
   );
 
@@ -143,12 +166,13 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       loaded,
       streak: rules.currentStreak(progress),
       msToNextHeart: rules.msUntilNextHeart(progress, now),
-      syncing: Boolean(isSignedIn),
+      syncing: Boolean(isSignedIn || guest),
       loseHeart,
       awardPoints,
       finishLesson,
       refillHearts,
       chooseLevel,
+      skipPlacement,
       reset,
     }),
     [
@@ -161,7 +185,9 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       finishLesson,
       refillHearts,
       chooseLevel,
+      skipPlacement,
       reset,
+      guest,
     ],
   );
 
