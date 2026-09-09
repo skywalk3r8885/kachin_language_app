@@ -81,7 +81,7 @@ square just works. The app draws them at these CSS sizes:
 | Fill-in-the-blank | up to 190 px |
 | Vocabulary row | 64 px |
 
-**Export word and sentence images at 800 x 800 px.** That's the largest use
+**Export word and sentence images at 800 x 800 px** (what the current set uses). That's the largest use
 (240 px) at 3x for high-density phone and laptop screens, with room to spare —
 anything bigger is wasted bytes, anything smaller goes soft on a retina screen.
 
@@ -89,8 +89,9 @@ anything bigger is wasted bytes, anything smaller goes soft on a retina screen.
   artwork is vector, since it stays sharp at any size.
 - **Aspect**: square (1:1). Non-square still displays, it just won't fill the
   frame.
-- **Weight**: aim under ~150 KB each. Next.js re-encodes and serves modern
-  formats automatically, so don't pre-optimise beyond that.
+- **Weight**: the current set runs 160-380 KB each, which is fine — Next.js
+  re-encodes and serves smaller modern formats to browsers automatically. The
+  size only costs you repo space, not page speed.
 - **Padding**: leave a little breathing room inside the square — the frames
   have rounded corners.
 
@@ -110,7 +111,9 @@ the same filename and it swaps straight in. If you change the extension
 ## Adding recordings
 
 Files live in `public/audio/<level_Topic>/`, mirroring the folders you record
-into:
+into. Alphabet letters live in `public/audio/kachin_alphabets/`, named after
+the letter itself — `A.mp3`, `Ǎ.mp3`, `NG.mp3`, `HKY.mp3` — with the path
+URL-encoded at runtime so the accented names survive the request.
 
 ```
 public/audio/level_1_Greeting/shani.mp3
@@ -139,10 +142,10 @@ Run this any time you add lessons or recordings:
 npm run check:audio
 ```
 
-It walks every lesson, challenge and vocabulary entry, works out which files
-they need, and lists anything missing. It knows the difference between a word
-that gets tapped (needs its own file) and one that's only typed or shown as a
-silent tile (doesn't).
+It walks every lesson, challenge, vocabulary entry and alphabet letter, works
+out which recordings **and images** they need, and lists anything missing. It
+knows the difference between a word that gets tapped (needs its own file) and
+one that's only typed or shown as a silent tile (doesn't).
 
 ---
 
@@ -168,7 +171,7 @@ lib/
     level-3.ts          Six test-only lessons (no teaching stage)
     level-4.ts          Six long-passage lessons + typing tests
     lessons.ts          Assembles levels; placement test
-    vocabulary.ts       Level 1 words + EXTRA_WORDS from Levels 2-4
+    vocabulary.ts       Level 1 words + EXTRA_WORDS, with per-topic ordering
     alphabet.ts         The 40 letters
     quests.ts           Achievement milestones
   progress/             Hearts, XP, streaks (see "Progress" below)
@@ -177,7 +180,7 @@ lib/
   guest.ts              Skip-login cookie
 
 components/lesson/      The lesson engine and eight challenge types
-scripts/                check-audio.mjs — finds missing recordings
+scripts/                check-audio.mjs — finds missing recordings and images
 ```
 
 ---
@@ -240,11 +243,15 @@ own line, and each keeps its own play button because each is its own file:
 }
 ```
 
-### Typing tests are forgiving
+### Typing tests
 
-`TYPE_SENTENCE` ignores case, hyphens and spacing, so `ngai-na` accepts
-"ngai na", "ngaina" and "Ngai-Na". One blank per unit; a new line and a full
-stop per sentence.
+`TYPE_SENTENCE` gives **one blank per word as the learner sees it**, not per
+token unit — `ngai-na` is one recording but reads as two words, so it gets two
+blanks. Learners can't tell which words are joined, so the blanks follow the
+writing, not the audio.
+
+Typing runs continuously: space or Enter moves to the next blank, backspace on
+an empty blank steps back. Matching ignores case, hyphens and punctuation.
 
 ### Adding a level
 

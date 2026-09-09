@@ -36,7 +36,7 @@ export const LEVEL_4_LESSONS: Lesson[] = [
         },
         unitDisplay: { nawki: "Naw Ki", lahtaw: "Lahtaw" },
         linked: [["gaw", "re"]],
-        image: "/images/words/mying.svg",
+        image: "/images/words/mying.png",
       },
       {
         token: "nang-hte_hkrum-zup_lu-ai-majaw_kabu-ai",
@@ -51,7 +51,7 @@ export const LEVEL_4_LESSONS: Lesson[] = [
           hkrum: "meet",
           "ga-i": "let's",
         },
-        image: "/images/sentences/hkrum-zup.svg",
+        image: "/images/sentences/hkrum-zup.png",
       },
     ],
     challenges: [
@@ -104,7 +104,7 @@ export const LEVEL_4_LESSONS: Lesson[] = [
           hte: "and",
           kana: "sister",
         },
-        image: "/images/words/kahpu-kanau.svg",
+        image: "/images/words/kahpu-kanau.png",
       },
       {
         token: "ngai-na_awa_gaw_jawng-sara_re",
@@ -120,7 +120,7 @@ export const LEVEL_4_LESSONS: Lesson[] = [
           "tsi-sarama": "a nurse",
         },
         linked: [["gaw", "re"]],
-        image: "/images/sentences/jawng-sara.svg",
+        image: "/images/sentences/jawng-sara.png",
       },
     ],
     challenges: [
@@ -167,7 +167,7 @@ export const LEVEL_4_LESSONS: Lesson[] = [
           wanleng: "train",
           hte: "by",
         },
-        image: "/images/sentences/wanleng.svg",
+        image: "/images/sentences/wanleng.png",
       },
       {
         token: "ngai_jawng_dat-ten_hta_gawdin_ginsup-ai",
@@ -180,7 +180,7 @@ export const LEVEL_4_LESSONS: Lesson[] = [
           gawdin: "football",
           "ginsup-ai": "play",
         },
-        image: "/images/words/gawdin.svg",
+        image: "/images/words/gawdin.png",
       },
     ],
     challenges: [
@@ -229,7 +229,7 @@ export const LEVEL_4_LESSONS: Lesson[] = [
         },
         unitDisplay: { molly: "Molly" },
         linked: [["gaw", "re"]],
-        image: "/images/words/gwi.svg",
+        image: "/images/words/gwi.png",
       },
       {
         token: "ngai_nyau-hpe_grai_ra-ai",
@@ -240,7 +240,7 @@ export const LEVEL_4_LESSONS: Lesson[] = [
           grai: "so",
           "ra-ai": "love",
         },
-        image: "/images/words/nyau.svg",
+        image: "/images/words/nyau.png",
       },
     ],
     challenges: [
@@ -270,7 +270,7 @@ export const LEVEL_4_LESSONS: Lesson[] = [
         token: "ngai_gawdin_ginsup-ai",
         english: "I play football/soccer.",
         glosses: { ngai: "I", gawdin: "football", "ginsup-ai": "play" },
-        image: "/images/words/gawdin.svg",
+        image: "/images/words/gawdin.png",
       },
       {
         token: "ngai_nga-hkwi_grai_sharawng-ai",
@@ -288,7 +288,7 @@ export const LEVEL_4_LESSONS: Lesson[] = [
           hte: "with",
           "sa-ai": "went",
         },
-        image: "/images/sentences/awa-nga-hkwi.svg",
+        image: "/images/sentences/awa-nga-hkwi.png",
       },
     ],
     challenges: [
@@ -317,7 +317,7 @@ export const LEVEL_4_LESSONS: Lesson[] = [
           grai: "so much",
           "ra-ai": "like",
         },
-        image: "/images/words/nai.svg",
+        image: "/images/words/nai.png",
       },
       {
         token: "ngai_burger_kaw_bahkri-si_hte_shakau-hkyeng_bang_mayu-ai",
@@ -333,7 +333,7 @@ export const LEVEL_4_LESSONS: Lesson[] = [
           "mayu-ai": "want to",
         },
         unitDisplay: { "shakau-hkyeng": "Shǎkau Hkyeng" },
-        image: "/images/sentences/burger.svg",
+        image: "/images/sentences/burger.png",
       },
     ],
     teachPageSize: 1,

@@ -114,8 +114,10 @@ export const PLACEMENT_STEPS: PlacementStep[] = [
   },
   {
     id: "second",
-    question: "Hkam kaja nga ai i",
-    detail: "Do you understand this greeting?",
+    // `question` is the English instruction; `detail` is the Kachin shown in
+    // the highlighted box. Step 1 does the same.
+    question: "Do you understand this greeting?",
+    detail: "Hkam kaja nga ai i",
     onYes: { next: "third" },
     onNo: { level: 2 },
   },

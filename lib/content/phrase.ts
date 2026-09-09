@@ -41,7 +41,7 @@ export type PhraseSpec = {
    * They're underlined together so the learner sees they belong to each other.
    */
   linked?: string[][];
-  /** Path under /public, e.g. "/images/words/shani.svg". */
+  /** Path under /public, e.g. "/images/words/shani.png". */
   image?: string;
   /**
    * Pull this phrase's audio from a different folder than its lesson.

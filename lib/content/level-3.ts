@@ -80,7 +80,7 @@ export const LEVEL_3_LESSONS: Lesson[] = [
         type: "BUILD_SENTENCE",
         id: "l3-greeting-build-3",
         target: "ngwi-pyaw-ai_shana_rai-u-ga",
-        words: ["ngwi-pyaw-ai", "shani", "hkrum-zup", "shana", "rai-u-ga"],
+        words: ["ngwi-pyaw-ai", "hkrum-zup", "shana", "rai-u-ga"],
       },
     ],
   },

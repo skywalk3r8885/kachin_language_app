@@ -3,10 +3,9 @@
  * ===================
  * All 40 letters together — no vowel/consonant grouping. Just the letters.
  *
- * `audio` is a path under /public. Record a letter, drop the mp3 in
- * /public/audio/alphabet/ with the matching name, and the button starts making
- * sound. Until then the button is still there and still clicks — it's just
- * silent.
+ * Recordings live in /public/audio/kachin_alphabets/ named after the letter
+ * itself, diacritics included: A.mp3, Ǎ.mp3, NG.mp3, HKY.mp3. The path is
+ * URL-encoded so the accented names survive the request.
  */
 
 export const ALPHABET_TITLE = "AǍEĒÈ";
@@ -15,15 +14,6 @@ export const ALPHABET_SUBTITLE = "Learn the Jinghpaw Alphabets";
 export type AlphabetLetter = {
   letter: string;
   audio: string;
-};
-
-/** Filename-safe key for a letter: "Ǎ" -> "a-caron", "NG" -> "ng". */
-const AUDIO_NAMES: Record<string, string> = {
-  A: "a",
-  "Ǎ": "a-caron",
-  E: "e",
-  "Ē": "e-macron",
-  "È": "e-grave",
 };
 
 const LETTERS = [
@@ -71,7 +61,7 @@ const LETTERS = [
 
 export const ALPHABET_LETTERS: AlphabetLetter[] = LETTERS.map((letter) => ({
   letter,
-  audio: `/audio/alphabet/${AUDIO_NAMES[letter] ?? letter.toLowerCase()}.mp3`,
+  audio: `/audio/kachin_alphabets/${encodeURIComponent(letter)}.mp3`,
 }));
 
 export const ALPHABET_COUNT = ALPHABET_LETTERS.length;

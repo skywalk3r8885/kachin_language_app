@@ -12,6 +12,7 @@ import { dirname, join } from "node:path";
 
 import { LEVELS, getLessonPhrases } from "../lib/content/lessons.ts";
 import { VOCAB_TOPICS } from "../lib/content/vocabulary.ts";
+import { ALPHABET_LETTERS } from "../lib/content/alphabet.ts";
 import { resolvePhrase } from "../lib/content/phrase.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -76,16 +77,54 @@ for (const topic of VOCAB_TOPICS) {
   for (const word of topic.words) want(word.audio, `vocabulary / ${topic.id}`);
 }
 
-const missing = [...expected.entries()].filter(
-  ([path]) => !existsSync(join(root, "public", path)),
+for (const { letter, audio } of ALPHABET_LETTERS) {
+  want(audio, `alphabet / ${letter}`);
+}
+
+// Images referenced by the content.
+const images = new Map();
+for (const level of LEVELS) {
+  for (const lesson of level.lessons) {
+    for (const spec of [...lesson.teach, ...(lesson.extras ?? [])]) {
+      if (spec.image) images.set(spec.image, lesson.id);
+    }
+  }
+}
+for (const topic of VOCAB_TOPICS) {
+  for (const word of topic.words) {
+    if (word.image) images.set(word.image, `vocabulary / ${topic.id}`);
+  }
+}
+
+// Audio paths are URL-encoded (alphabet letters carry diacritics), so decode
+// before touching the filesystem.
+const onDisk = (p) => join(root, "public", decodeURIComponent(p));
+
+const missingAudio = [...expected.entries()].filter(
+  ([path]) => !existsSync(onDisk(path)),
+);
+const missingImages = [...images.entries()].filter(
+  ([path]) => !existsSync(onDisk(path)),
 );
 
-console.log(`Checked ${expected.size} recordings.`);
-if (missing.length === 0) {
+console.log(`Checked ${expected.size} recordings and ${images.size} images.`);
+
+if (missingAudio.length === 0 && missingImages.length === 0) {
   console.log("All present.");
 } else {
-  console.log(`\nMISSING (${missing.length}):`);
-  for (const [path, where] of missing.sort()) {
-    console.log(`  ${path.replace("/audio/", "")}   <- ${where}`);
+  if (missingAudio.length) {
+    console.log(`
+MISSING AUDIO (${missingAudio.length}):`);
+    for (const [path, where] of missingAudio.sort()) {
+      console.log(`  ${decodeURIComponent(path).replace("/audio/", "")}   <- ${where}`);
+    }
   }
+  if (missingImages.length) {
+    console.log(`
+MISSING IMAGES (${missingImages.length}):`);
+    for (const [path, where] of missingImages.sort()) {
+      console.log(`  ${path}   <- ${where}`);
+    }
+  }
+  process.exitCode = 1;
 }

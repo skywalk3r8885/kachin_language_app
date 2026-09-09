@@ -24,39 +24,39 @@ export const LEVEL_1_LESSONS: Lesson[] = [
       {
         token: "ngwi-pyaw-ai",
         english: "good",
-        image: "/images/words/ngwi-pyaw-ai.svg",
+        image: "/images/words/ngwi-pyaw-ai.png",
       },
       {
         token: "jahpawt-manap",
         english: "morning",
-        image: "/images/words/jahpawt-manap.svg",
+        image: "/images/words/jahpawt-manap.png",
       },
-      { token: "shani", english: "day", image: "/images/words/shani.svg" },
+      { token: "shani", english: "day", image: "/images/words/shani.png" },
       {
         token: "shani_ka-ang",
         english: "afternoon",
         glosses: { shani: "day", "ka-ang": "mid" },
-        image: "/images/words/shani_ka-ang.svg",
+        image: "/images/words/shani_ka-ang.png",
       },
-      { token: "shana", english: "night", image: "/images/words/shana.svg" },
+      { token: "shana", english: "night", image: "/images/words/shana.png" },
       {
         token: "shana_yuptung",
         english: "mid night",
         glosses: { shana: "night", yuptung: "mid" },
-        image: "/images/words/shana_yuptung.svg",
+        image: "/images/words/shana_yuptung.png",
       },
       {
         token: "hkam-kaja-i",
         english: "how are you",
-        image: "/images/words/hkam-kaja-i.svg",
+        image: "/images/words/hkam-kaja-i.png",
       },
-      { token: "kabu-ai", english: "happy", image: "/images/words/kabu-ai.svg" },
+      { token: "kabu-ai", english: "happy", image: "/images/words/kabu-ai.png" },
       {
         token: "chyeju-kaba",
         english: "thanks",
-        image: "/images/words/chyeju-kaba.svg",
+        image: "/images/words/chyeju-kaba.png",
       },
-      { token: "mying", english: "name", image: "/images/words/mying.svg" },
+      { token: "mying", english: "name", image: "/images/words/mying.png" },
     ],
     challenges: [
       {
@@ -117,24 +117,24 @@ export const LEVEL_1_LESSONS: Lesson[] = [
     audioDir: "level_1_Family",
     teachPageSize: 3,
     teach: [
-      { token: "kahpu", english: "brother", image: "/images/words/kahpu.svg" },
+      { token: "kahpu", english: "brother", image: "/images/words/kahpu.png" },
       {
         token: "kanau",
         english: "younger brother",
-        image: "/images/words/kanau.svg",
+        image: "/images/words/kanau.png",
       },
       {
         token: "kahpu-kanau",
         english: "siblings",
-        image: "/images/words/kahpu-kanau.svg",
+        image: "/images/words/kahpu-kanau.png",
       },
       {
         token: "kashawng",
         english: "sister",
-        image: "/images/words/kashawng.svg",
+        image: "/images/words/kashawng.png",
       },
-      { token: "anu", english: "mother", image: "/images/words/anu.svg" },
-      { token: "awa", english: "father", image: "/images/words/awa.svg" },
+      { token: "anu", english: "mother", image: "/images/words/anu.png" },
+      { token: "awa", english: "father", image: "/images/words/awa.png" },
     ],
     extras: [
       // Only ever a wrong answer here, and only recorded under Level 2.
@@ -181,28 +181,28 @@ export const LEVEL_1_LESSONS: Lesson[] = [
     audioDir: "level_1_School",
     teachPageSize: 3,
     teach: [
-      { token: "jawng", english: "school", image: "/images/words/jawng.svg" },
+      { token: "jawng", english: "school", image: "/images/words/jawng.png" },
       {
         token: "jawng-up-sara-kaba",
         english: "headmaster",
-        image: "/images/words/jawng-up-sara-kaba.svg",
+        image: "/images/words/jawng-up-sara-kaba.png",
       },
       {
         token: "jawng_dat-ten",
         english: "school holiday",
         glosses: { jawng: "school", "dat-ten": "holiday" },
-        image: "/images/words/jawng_dat-ten.svg",
+        image: "/images/words/jawng_dat-ten.png",
       },
       {
         token: "jawng-ma",
         english: "student",
-        image: "/images/words/jawng-ma.svg",
+        image: "/images/words/jawng-ma.png",
       },
       {
         token: "jawng_gawk",
         english: "classroom",
         glosses: { jawng: "school", gawk: "room" },
-        image: "/images/words/jawng_gawk.svg",
+        image: "/images/words/jawng_gawk.png",
       },
     ],
     challenges: [
@@ -246,9 +246,9 @@ export const LEVEL_1_LESSONS: Lesson[] = [
     audioDir: "level_1_Pet",
     teachPageSize: 3,
     teach: [
-      { token: "gwi", english: "dog", image: "/images/words/gwi.svg" },
-      { token: "nyau", english: "cat", image: "/images/words/nyau.svg" },
-      { token: "hkaike", english: "parrot", image: "/images/words/hkaike.svg" },
+      { token: "gwi", english: "dog", image: "/images/words/gwi.png" },
+      { token: "nyau", english: "cat", image: "/images/words/nyau.png" },
+      { token: "hkaike", english: "parrot", image: "/images/words/hkaike.png" },
     ],
     challenges: [
       {
@@ -279,22 +279,22 @@ export const LEVEL_1_LESSONS: Lesson[] = [
     audioDir: "level_1_Activities",
     teachPageSize: 3,
     teach: [
-      { token: "gawdin", english: "football", image: "/images/words/gawdin.svg" },
-      { token: "ginsup", english: "play", image: "/images/words/ginsup.svg" },
+      { token: "gawdin", english: "football", image: "/images/words/gawdin.png" },
+      { token: "ginsup", english: "play", image: "/images/words/ginsup.png" },
       {
         token: "nga-hkwi",
         english: "fishing",
-        image: "/images/words/nga-hkwi.svg",
+        image: "/images/words/nga-hkwi.png",
       },
       {
         token: "sharawng",
         english: "enjoy",
-        image: "/images/words/sharawng.svg",
+        image: "/images/words/sharawng.png",
       },
       {
         token: "manang-ni",
         english: "friends",
-        image: "/images/words/manang-ni.svg",
+        image: "/images/words/manang-ni.png",
       },
     ],
     challenges: [
@@ -332,40 +332,40 @@ export const LEVEL_1_LESSONS: Lesson[] = [
     audioDir: "level_1_Food",
     teachPageSize: 3,
     teach: [
-      { token: "nai", english: "taro", image: "/images/words/nai.svg" },
+      { token: "nai", english: "taro", image: "/images/words/nai.png" },
       {
         token: "ra-sha-ai",
         english: "like to eat",
-        image: "/images/words/ra-sha-ai.svg",
+        image: "/images/words/ra-sha-ai.png",
       },
       {
         token: "shaba-si",
         display: "Shǎba si",
         english: "eggplant",
-        image: "/images/words/shaba-si.svg",
+        image: "/images/words/shaba-si.png",
       },
-      { token: "mu-ai", english: "delicious", image: "/images/words/mu-ai.svg" },
+      { token: "mu-ai", english: "delicious", image: "/images/words/mu-ai.png" },
       {
         token: "shakau-hkyeng",
         display: "Shǎkau Hkyeng",
         english: "onion",
-        image: "/images/words/shakau-hkyeng.svg",
+        image: "/images/words/shakau-hkyeng.png",
       },
       {
         token: "nra-sha-ai",
         english: "don't like to eat",
-        image: "/images/words/nra-sha-ai.svg",
+        image: "/images/words/nra-sha-ai.png",
       },
       {
         token: "shakau-hparaw",
         display: "Shǎkau Hpǎraw",
         english: "garlic",
-        image: "/images/words/shakau-hparaw.svg",
+        image: "/images/words/shakau-hparaw.png",
       },
       {
         token: "bahkri-si",
         english: "tomato",
-        image: "/images/words/bahkri-si.svg",
+        image: "/images/words/bahkri-si.png",
       },
     ],
     challenges: [

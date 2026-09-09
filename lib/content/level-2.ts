@@ -25,13 +25,13 @@ export const LEVEL_2_LESSONS: Lesson[] = [
         token: "ngwi-pyaw-ai_jahpawt",
         english: "Good morning",
         glosses: { "ngwi-pyaw-ai": "Good", jahpawt: "morning" },
-        image: "/images/words/jahpawt-manap.svg",
+        image: "/images/words/jahpawt-manap.png",
       },
       {
         token: "ngwi-pyaw-ai_shana",
         english: "Good night",
         glosses: { "ngwi-pyaw-ai": "Good", shana: "night" },
-        image: "/images/words/shana.svg",
+        image: "/images/words/shana.png",
       },
       {
         token: "ngwi-pyaw-ai_shani_rai-u-ga",
@@ -41,7 +41,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           shani: "a day",
           "rai-u-ga": "have",
         },
-        image: "/images/words/shani.svg",
+        image: "/images/words/shani.png",
       },
       {
         token: "ngwi-pyaw-ai_shana_rai-u-ga",
@@ -51,12 +51,12 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           shana: "a night",
           "rai-u-ga": "have",
         },
-        image: "/images/words/shana_yuptung.svg",
+        image: "/images/words/shana_yuptung.png",
       },
       {
         token: "hkam-kaja-nga-ai-i",
         english: "How are you?",
-        image: "/images/words/hkam-kaja-i.svg",
+        image: "/images/words/hkam-kaja-i.png",
       },
       {
         token: "hkrum-zup_lu-ai-majaw_kabu-ai",
@@ -66,7 +66,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           "lu-ai-majaw": "to",
           "kabu-ai": "It's nice",
         },
-        image: "/images/sentences/hkrum-zup.svg",
+        image: "/images/sentences/hkrum-zup.png",
       },
       {
         token: "ngai-na_mying_gaw_nawki_re",
@@ -80,18 +80,18 @@ export const LEVEL_2_LESSONS: Lesson[] = [
         },
         unitDisplay: { nawki: "Naw Ki" },
         linked: [["gaw", "re"]],
-        image: "/images/words/mying.svg",
+        image: "/images/words/mying.png",
       },
       {
         token: "nang_shat-sha-ngut_sai-i",
         english: "Have you eaten yet?",
         glosses: { nang: "you", "shat-sha-ngut": "eaten", "sai-i": "yet" },
-        image: "/images/sentences/shat-sha-ngut.svg",
+        image: "/images/sentences/shat-sha-ngut.png",
       },
       {
         token: "chyeju-kaba-sai",
         english: "Thanks",
-        image: "/images/words/chyeju-kaba.svg",
+        image: "/images/words/chyeju-kaba.png",
       },
     ],
     challenges: [
@@ -182,7 +182,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           langai: "a",
           "nga-ai": "have",
         },
-        image: "/images/words/kahpu.svg",
+        image: "/images/words/kahpu.png",
       },
       {
         token: "ngai-kaw_kana_langai_nga-ai",
@@ -193,7 +193,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           langai: "a",
           "nga-ai": "have",
         },
-        image: "/images/words/kashawng.svg",
+        image: "/images/words/kashawng.png",
       },
       {
         token: "ngai-kaw_kanau_lahkawng_nga-ai",
@@ -204,7 +204,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           lahkawng: "two",
           "nga-ai": "have",
         },
-        image: "/images/sentences/kanau-lahkawng.svg",
+        image: "/images/sentences/kanau-lahkawng.png",
       },
       {
         token: "nang-kaw_kahpu-kanau_nga-ai_i",
@@ -215,7 +215,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           "nga-ai": "have",
           i: "Do (?)",
         },
-        image: "/images/words/kahpu-kanau.svg",
+        image: "/images/words/kahpu-kanau.png",
       },
       {
         token: "ngai-na_anu_gaw_asak_malishi-manga_ning_re",
@@ -230,7 +230,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           re: "is",
         },
         linked: [["gaw", "re"]],
-        image: "/images/words/anu.svg",
+        image: "/images/words/anu.png",
       },
       {
         token: "ngai-na_awa_gaw_jawng-sara_re",
@@ -243,7 +243,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           re: "is",
         },
         linked: [["gaw", "re"]],
-        image: "/images/sentences/jawng-sara.svg",
+        image: "/images/sentences/jawng-sara.png",
       },
     ],
     challenges: [
@@ -302,7 +302,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
         token: "ngai_jawng_sa-ai",
         english: "I go to school",
         glosses: { ngai: "I", jawng: "school", "sa-ai": "go" },
-        image: "/images/words/jawng.svg",
+        image: "/images/words/jawng.png",
       },
       {
         token: "ngai_wanleng_hte_jawng_sa-ai",
@@ -314,7 +314,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           jawng: "school",
           "sa-ai": "go",
         },
-        image: "/images/sentences/wanleng.svg",
+        image: "/images/sentences/wanleng.png",
       },
       {
         token: "ngai_jawng_dat-ten_hta_grai_pyaw-ai",
@@ -327,7 +327,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           grai: "so",
           "pyaw-ai": "(am) happy",
         },
-        image: "/images/words/jawng_dat-ten.svg",
+        image: "/images/words/jawng_dat-ten.png",
       },
       {
         token: "ngai-gaw_jawng-ma_langai_re",
@@ -338,7 +338,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           langai: "a",
           re: "am",
         },
-        image: "/images/words/jawng-ma.svg",
+        image: "/images/words/jawng-ma.png",
       },
       {
         token: "ngai_jawng_gawk_de_sa_na",
@@ -351,7 +351,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           sa: "go",
           na: "will",
         },
-        image: "/images/words/jawng_gawk.svg",
+        image: "/images/words/jawng_gawk.png",
       },
     ],
     challenges: [
@@ -415,7 +415,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           langai: "a/one",
           "nga-ai": "have",
         },
-        image: "/images/words/gwi.svg",
+        image: "/images/words/gwi.png",
       },
       {
         token: "ngai-na_gwi_naw_kaji_ai",
@@ -427,7 +427,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           kaji: "young",
           ai: "is",
         },
-        image: "/images/sentences/gwi-kaji.svg",
+        image: "/images/sentences/gwi-kaji.png",
       },
       {
         token: "ngai_nyau-hpe_grai_ra-ai",
@@ -438,7 +438,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           grai: "so",
           "ra-ai": "love",
         },
-        image: "/images/words/nyau.svg",
+        image: "/images/words/nyau.png",
       },
       {
         token: "ngai-na_hkaike_grai_tsawm_ai",
@@ -450,7 +450,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           tsawm: "beautiful",
           ai: "is",
         },
-        image: "/images/words/hkaike.svg",
+        image: "/images/words/hkaike.png",
       },
     ],
     challenges: [
@@ -509,7 +509,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
         token: "ngai_gawdin_ginsup-ai",
         english: "I play football/soccer",
         glosses: { ngai: "I", gawdin: "football", "ginsup-ai": "play" },
-        image: "/images/words/gawdin.svg",
+        image: "/images/words/gawdin.png",
       },
       {
         token: "daini_awa_hte_nga-hkwi_sa-ai",
@@ -521,7 +521,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           "nga-hkwi": "fishing",
           "sa-ai": "went",
         },
-        image: "/images/sentences/awa-nga-hkwi.svg",
+        image: "/images/sentences/awa-nga-hkwi.png",
       },
       {
         token: "ngai_nga-hkwi_grai_sharawng-ai",
@@ -532,7 +532,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           grai: "very much",
           "sharawng-ai": "love/enjoy",
         },
-        image: "/images/words/nga-hkwi.svg",
+        image: "/images/words/nga-hkwi.png",
       },
     ],
     challenges: [
@@ -589,7 +589,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           grai: "so much",
           "ra-sha-ai": "like eating",
         },
-        image: "/images/words/nai.svg",
+        image: "/images/words/nai.png",
       },
       {
         token: "shaba-si_htu_grai_mu-ai",
@@ -601,7 +601,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           "mu-ai": "delicious",
         },
         unitDisplay: { "shaba-si": "Shǎba si" },
-        image: "/images/sentences/shaba-si_htu.svg",
+        image: "/images/sentences/shaba-si_htu.png",
       },
       {
         token: "ngai_shakau-hkyeng_nra-sha-ai",
@@ -612,7 +612,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           "nra-sha-ai": "don't like to eat",
         },
         unitDisplay: { "shakau-hkyeng": "Shǎkau Hkyeng" },
-        image: "/images/words/shakau-hkyeng.svg",
+        image: "/images/words/shakau-hkyeng.png",
       },
       {
         token: "ngai_shakau-hparaw_sha-ai",
@@ -623,7 +623,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           "sha-ai": "eat",
         },
         unitDisplay: { "shakau-hparaw": "Shǎkau Hpǎraw" },
-        image: "/images/words/shakau-hparaw.svg",
+        image: "/images/words/shakau-hparaw.png",
       },
       {
         token: "ngai_burger_kaw_bahkri-si_bang_mayu-ai",
@@ -636,7 +636,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           bang: "add",
           "mayu-ai": "want to",
         },
-        image: "/images/sentences/burger.svg",
+        image: "/images/sentences/burger.png",
       },
     ],
     challenges: [
