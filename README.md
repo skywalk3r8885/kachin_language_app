@@ -97,10 +97,14 @@ anything bigger is wasted bytes, anything smaller goes soft on a retina screen.
 
 Two exceptions:
 
-- **Mascot** (`public/mascot.svg`) — drawn at 40 px in the sidebar and 120 px
-  on the lesson-complete screen. 512 x 512 px is plenty.
-- **Hero** (`public/hero.svg`) — drawn up to 424 px on the landing page, so
-  1200 x 1200 px.
+- **Mascot** (`public/mascot.png`) — drawn at 40 px in the sidebar, 96 px on
+  the name screen, and 120 px on the lesson-complete screen. 512 x 512 px is
+  plenty; the current file is 1200 x 1200, which is larger than needed but
+  harmless.
+- **Hero** (`public/hero.png`) — drawn up to 424 px on the landing page, so
+  1200 x 1200 px is the target. The current file is 512 x 512, which is sharp
+  on an ordinary screen but slightly soft on a high-density phone or laptop.
+  Re-export it larger when convenient; nothing breaks in the meantime.
 
 Replace a file in `public/images/words/` or `public/images/sentences/` keeping
 the same filename and it swaps straight in. If you change the extension
@@ -174,14 +178,24 @@ lib/
     vocabulary.ts       Level 1 words + EXTRA_WORDS, with per-topic ordering
     alphabet.ts         The 40 letters
     quests.ts           Achievement milestones
-  progress/             Hearts, XP, streaks (see "Progress" below)
+    compare.ts          Accent/case/punctuation-insensitive answer matching
+  progress/             Hearts, XP, streaks, metrics (see "Progress" below)
   audio.ts              Playback + synthesized sound effects
   theme.ts              Light/dark mode
   guest.ts              Skip-login cookie
 
 components/lesson/      The lesson engine and eight challenge types
-scripts/                check-audio.mjs — finds missing recordings and images
+components/restore-scroll.tsx
+                        Puts /learn back where you left it after a lesson
+scripts/                check-audio.mjs    finds missing recordings and images
+                        dedupe-guests.mjs  merges duplicate guest rows
 ```
+
+`restore-scroll.tsx` keeps the offset in `sessionStorage` and re-applies it for
+up to 1.5 seconds after the page mounts, because the lesson list only reaches
+full height once saved progress arrives. It retries on a timer rather than
+`requestAnimationFrame` — animation frames stop firing in a background tab,
+which is exactly where the app sits between lessons.
 
 ---
 
@@ -251,7 +265,47 @@ blanks. Learners can't tell which words are joined, so the blanks follow the
 writing, not the audio.
 
 Typing runs continuously: space or Enter moves to the next blank, backspace on
-an empty blank steps back. Matching ignores case, hyphens and punctuation.
+an empty blank steps back, and pasting a whole sentence spreads the words
+across the blanks in order. A sentence that goes fully green finishes on its
+own; the **Check** button is there for committing to an answer that still has
+red in it.
+
+Matching ignores case, hyphens, punctuation **and accents** — so `shakau` is
+accepted for `shǎkau`, and `e` for `ē` or `è`. Always author the accurate
+spelling (`lib/content/compare.ts` does the forgiving comparison); the accents
+are what gets taught and displayed, they're just not required from a keyboard
+that can't easily produce them.
+
+A line of a typing answer can hold **several recordings** — give that entry an
+array. Level 4 Activities uses this, because "dai-majaw" is its own file but
+reads as part of the sentence that follows it:
+
+```ts
+answer: [
+  "ngai_nga-hkwi_grai_sharawng-ai",
+  ["dai-majaw", "daini_awa_hte_nga-hkwi_sa-ai"],
+]
+```
+
+That's two written lines (two full stops, blanks grouped per line) but three
+recordings, played in order.
+
+### Hearts and second chances — and how they change by level
+
+The rules differ on purpose, in
+[`components/lesson/lesson-runner.tsx`](components/lesson/lesson-runner.tsx):
+
+| | Levels 1-2 | Levels 3-4 |
+| --- | --- | --- |
+| Cost of a wrong answer | A heart every **second** miss — the first is free | A heart **every** miss |
+| After a wrong answer | "Try again" — keep going until it's right | The answer is shown; you move on |
+| The missed question | — | Goes **back into the queue** and comes round again |
+| When the lesson ends | Every question answered | Every question answered **correctly**, however many rounds that takes |
+
+So in Levels 3-4 a lesson can't be finished with anything still wrong, and the
+progress bar counts questions *solved*, not questions seen.
+
+Change the boundary by editing one line — `const strict = levelId >= 3`.
 
 ### Adding a level
 
@@ -337,8 +391,31 @@ together. React escapes the text on render, so this is about layout, not XSS.
 
 **A guest id isn't a security boundary.** It's a random UUID in a
 client-readable cookie, and it guards nothing but that guest's own progress.
-Clearing cookies means starting fresh — that's the trade for not asking anyone
-to sign up.
+
+### Getting your progress back by name
+
+A guest who comes back on a new phone, or after clearing cookies, has no
+cookie left — so the name is the only way back in. `/welcome` warns about this
+up front ("remember this name") and, on submit, asks the database whether that
+name is already in use ([`lib/progress/guest-actions.ts`](lib/progress/guest-actions.ts)):
+
+- **Free** → new guest, off to the placement test.
+- **Taken, and it's this device's own id** → just carry on.
+- **Taken by someone else** → a panel appears: *"Someone is already learning as
+  X with N points. Is that you?"* — **Yes, that's me** adopts that identity and
+  goes to `/learn` with the progress restored; **Use another name** clears the
+  box.
+
+Matching is on `user_progress.name_key`, the same accent- and case-insensitive
+fold used for answers, so "naw ki" finds "Naw Ki".
+
+⚠️ **There is no password on this.** Anyone who types a name and clicks "Yes,
+that's me" gets that progress. That's the honest cost of no accounts — it's why
+the prompt asks rather than merging silently. Sign-in with Clerk is the answer
+for anyone who wants their progress actually protected.
+
+⚠️ **Rows created before this existed have `name_key` empty**, so their owners
+can't be found by name until you run `npm run guests:fix` once (below).
 
 ### Everyone takes the placement test once
 
@@ -368,8 +445,10 @@ lib/progress/
   synced-store.ts Database implementation (writes local first, then syncs)
   actions.ts      Server actions — read/write the database, leaderboard query
   provider.tsx    Picks the store based on whether you're signed in
+  metrics-actions.ts  Lesson-attempt tracking + the numbers on /metrics
+  guest-actions.ts    "Is this name already taken?" for /welcome
 lib/db/
-  schema.ts       The user_progress table
+  schema.ts       The user_progress and lesson_events tables
   index.ts        Neon connection (null when DATABASE_URL isn't set)
 ```
 
@@ -420,6 +499,70 @@ npm run db:studio
 ```
 
 If you change `lib/db/schema.ts`, run `npm run db:push` again.
+
+### Tidying up duplicate guests
+
+Before name recovery existed, coming back on a new device made a **brand-new
+row with the same name**, so one learner can be spread across several rows —
+which is also why the leaderboard shows the same name twice.
+
+```bash
+npm run guests:check    # shows what would change, changes nothing
+npm run guests:fix      # actually does it
+```
+
+`guests:check` prints every duplicate name with the row it would keep (the one
+with the most points) and the ones it would delete. Read that list before
+running the fix — deleting a row throws that progress away and there's no undo.
+`guests:fix` also fills in `name_key` on every surviving guest row, which is
+what makes name recovery work for people who started before this feature
+existed. Run it once after `npm run db:push`.
+
+Signed-in (Clerk) rows are never touched: they're keyed by session, not name,
+and two signed-in people are allowed to share a first name.
+
+If you'd rather do it by hand, the Neon console works too — **Neon dashboard →
+your project → SQL Editor**:
+
+```sql
+-- see the duplicates
+select display_name, count(*), array_agg(points)
+from user_progress
+where user_id like 'guest:%'
+group by display_name having count(*) > 1;
+
+-- delete one specific row once you've decided which to keep
+delete from user_progress where user_id = 'guest:<the-uuid-you-want-gone>';
+```
+
+---
+
+## Metrics
+
+`/metrics` shows four numbers, straight from the database:
+
+| Number | Means |
+| ------ | ----- |
+| Lesson completion rate | Lessons finished ÷ lessons opened |
+| Average lesson time | Opening a lesson to finishing it |
+| 7-day retention | Of learners first seen 7+ days ago, how many were still active 7 days after their first visit |
+| 30-day retention | The same, at 30 days |
+
+Every lesson open writes a row to `lesson_events`; finishing it fills in
+`completed_at` and `duration_ms`. Abandoned lessons keep their row with no
+completion — that's what makes the completion rate a rate and not a count. A
+failure to write is swallowed on purpose: tracking must never be the reason a
+lesson won't start.
+
+Two things to expect:
+
+- **Retention shows a dash at first.** `created_at` only starts existing when
+  you run `npm run db:push`, so nobody is 7 days old yet. It fills in as time
+  passes; a dash means "can't be answered yet", not zero.
+- **The page is not protected.** Anyone with the URL can open it. It shows only
+  totals, no names, but if that matters, put a check in front of it — the
+  simplest is to compare a value from `process.env` in
+  `app/(main)/metrics/page.tsx` and `notFound()` when it doesn't match.
 
 ---
 
@@ -497,6 +640,22 @@ audio grows a lot or the app gets popular.
 - Turbopack is the default for dev and build.
 - Component references can't be passed as props from a Server to a Client
   Component. That's why `components/sidebar.tsx` is `"use client"`.
+- **Don't pair `router.refresh()` with `router.push()`.** The refresh
+  re-renders the route that was current when it was queued, which cancels the
+  navigation — you end up back where you started, with any cookies you wrote
+  already written. `/welcome` hit exactly that.
+- **A page that reads the database is prerendered at build time** unless you
+  tell it not to, so its numbers freeze at deploy time. `await connection()`
+  from `next/server` opts out — that's what `/metrics` does. (`force-dynamic`
+  is the older way; `connection()` is the one this version wants.)
+- **React runs state updaters twice in development** to prove they're pure, so
+  a side effect inside one happens twice. A wrong answer briefly cost two
+  hearts because `loseHeart()` was being called inside a `setState` updater.
+  Count in a ref and do the effect in the handler.
+- **Raw SQL parameters arrive as `unknown`.** `created_at::date + ${days}`
+  fails with *"operator is not unique"* until you write `${days}::int`. The
+  metrics query catches its own errors, so this looked like "no database
+  connected" rather than a failure — hence the `console.error` in the catch.
 
 ---
 
@@ -504,10 +663,9 @@ audio grows a lot or the app gets popular.
 
 - **Practice mode regaining hearts** (Practice replays a lesson without a reward)
 - **Pro tier / Stripe**
-- **Admin dashboard**
-- **Level 3** — empty shell, ready for content
-- **Alphabet recordings** — the 40 buttons are wired to
-  `/audio/alphabet/<letter>.mp3` and stay silent until those files exist
+- **A password or sign-in requirement on `/metrics`**
+- **Per-question analytics** — `lesson_events` records attempts per lesson, not
+  which questions people get wrong
 
 ### Remove before a real launch
 

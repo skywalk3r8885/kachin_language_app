@@ -34,7 +34,7 @@ export const Sidebar = ({ className }: Props) => {
     >
       <Link href="/learn">
         <div className="flex items-center gap-x-3 pt-8 pb-7 pl-4">
-          <Image src="/mascot.svg" height={40} width={40} alt="" />
+          <Image src="/mascot.png" height={40} width={40} alt="" />
           <h1 className="text-xl font-extrabold tracking-wide text-brand-text">
             Kachin Language App
           </h1>

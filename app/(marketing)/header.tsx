@@ -19,7 +19,7 @@ export const Header = () => {
     <header className="h-20 w-full border-b-2 border-border px-4">
       <div className="mx-auto flex h-full items-center justify-between lg:max-w-screen-lg">
         <div className="flex items-center gap-x-3 pl-4">
-          <Image src="/mascot.svg" height={40} width={40} alt="" />
+          <Image src="/mascot.png" height={40} width={40} alt="" />
           <h1 className="text-2xl font-extrabold tracking-wide text-brand-text">
             Kachin Language App
           </h1>

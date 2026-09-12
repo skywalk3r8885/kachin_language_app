@@ -53,7 +53,14 @@ export const TeachStage = ({
       </p>
 
       <div className="flex w-full max-w-[520px] flex-col gap-4">
-        {visible.map((phrase) => (
+        {visible.map((phrase) => {
+          // The longest sentence on the card decides the size for all of them.
+          const longest = Math.max(
+            ...[phrase, ...phrase.extra].map((s) => s.units.length),
+          );
+          const cardSize = longest > 3 ? "md" : "lg";
+
+          return (
           <div
             key={phrase.token}
             className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-card depth-card p-5"
@@ -75,22 +82,20 @@ export const TeachStage = ({
 
             {/* The main sentence, then any further sentences taught with it —
                 each keeps its own play button because each is its own file. */}
+            {/* One size for the whole card: sizing each sentence by its own
+                length made a short follow-up sentence tower over the first. */}
             <div className="flex flex-col items-center gap-3">
-              <PhraseLine
-                phrase={phrase}
-                size={phrase.units.length > 3 ? "md" : "lg"}
-              />
-
-              {phrase.extra.map((sentence) => (
+              {[phrase, ...phrase.extra].map((sentence, index) => (
                 <PhraseLine
-                  key={sentence.token}
+                  key={`${sentence.token}-${index}`}
                   phrase={sentence}
-                  size={sentence.units.length > 3 ? "md" : "lg"}
+                  size={cardSize}
                 />
               ))}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="flex w-full max-w-[520px] gap-3">

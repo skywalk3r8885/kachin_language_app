@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { AudioButton } from "@/components/audio-button";
 import { Button } from "@/components/ui/button";
 import { TileArranger } from "@/components/lesson/tile-arranger";
-import { playAudio } from "@/lib/audio";
+import { playAudio, stopAudio } from "@/lib/audio";
+import { normaliseAnswer } from "@/lib/content/compare";
 import { unitToDisplay } from "@/lib/content/phrase";
 import type { ResolvedPhrase } from "@/lib/content/phrase";
 
@@ -17,10 +18,9 @@ type Props = {
   onCorrect: () => void;
   onWrong: () => void;
   locked: boolean;
+  /** Show the answer instead of letting them retry. */
+  revealed?: boolean;
 };
-
-/** Ignore case, hyphens and spacing, so "hkrum-zup" matches "Hkrum zup". */
-const normalise = (value: string) => value.toLowerCase().replace(/[\s-]/g, "");
 
 export const BuildSentence = ({
   target,
@@ -28,21 +28,36 @@ export const BuildSentence = ({
   onCorrect,
   onWrong,
   locked,
+  revealed = false,
 }: Props) => {
   const [order, setOrder] = useState<string[]>([]);
   const [marking, setMarking] = useState<"none" | "correct" | "wrong">("none");
 
-  // Tiles show the display form, so the learner reads normal Kachin rather
-  // than the hyphenated filename form.
-  const [tiles] = useState(() => words.map(unitToDisplay));
   const expected = target.units.map((unit) => unit.display);
 
+  /**
+   * Tiles show the display form. Words that appear in the answer borrow the
+   * target's spelling, so accented letters survive — the bank is authored in
+   * plain filename tokens.
+   */
+  const [tiles] = useState(() => {
+    const spelling = new Map(
+      target.units.map((unit) => [unit.token, unit.display]),
+    );
+    return words.map((word) => spelling.get(word) ?? unitToDisplay(word));
+  });
+
+  const finished = marking === "correct" || revealed;
+
+  // Don't let this sentence keep playing over the next question.
+  useEffect(() => stopAudio, []);
+
   const check = () => {
-    if (locked || marking === "correct" || order.length === 0) return;
+    if (locked || finished || order.length === 0) return;
 
     const isCorrect =
       order.length === expected.length &&
-      order.every((word, index) => normalise(word) === normalise(expected[index]));
+      order.every((word, index) => normaliseAnswer(word) === normaliseAnswer(expected[index]));
 
     setMarking(isCorrect ? "correct" : "wrong");
     if (isCorrect) {
@@ -70,16 +85,19 @@ export const BuildSentence = ({
           // Clear the red as soon as they start changing things again.
           setMarking((current) => (current === "wrong" ? "none" : current));
         }}
-        marking={marking}
+        marking={revealed ? "none" : marking}
         alwaysMark
-        disabled={locked}
+        disabled={locked || finished}
         placeholder="Tap or drag the words here, in order"
       />
 
-      {marking === "correct" ? (
-        <div className="flex items-center gap-3">
-          <p className="text-xl font-bold text-correct-text">{target.display}</p>
-          <AudioButton src={target.audio} label={`Play ${target.display}`} />
+      {finished ? (
+        <div className="flex flex-col items-center gap-2">
+          <div className="flex items-center gap-3">
+            <p className="text-xl font-bold text-correct-text">{target.display}</p>
+            <AudioButton src={target.audio} label={`Play ${target.display}`} />
+          </div>
+          <p className="text-center text-muted-foreground">{target.english}</p>
         </div>
       ) : (
         <Button

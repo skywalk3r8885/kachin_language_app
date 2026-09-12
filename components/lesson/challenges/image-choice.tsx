@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 
+import { playAudio } from "@/lib/audio";
 import { cn } from "@/lib/utils";
 import type { ResolvedPhrase } from "@/lib/content/phrase";
 
@@ -34,6 +35,8 @@ export const ImageChoice = ({ question, pool, onCorrect, onWrong, locked }: Prop
 
     if (phrase.token === answer.token) {
       setCorrectPick(phrase.token);
+      // Hearing the word right after matching it is the point of the drill.
+      void playAudio(answer.audio);
       onCorrect();
     } else {
       setWrongPicks((current) => [...current, phrase.token]);

@@ -134,6 +134,21 @@ export function startGuestSession(rawName: string): string {
   return id;
 }
 
+/**
+ * Take over an existing guest identity — used when someone types a name that's
+ * already in the database and confirms it's theirs, typically on a new phone.
+ * `userId` is the stored "guest:<uuid>" form.
+ */
+export function adoptGuestSession(userId: string, name: string): boolean {
+  const id = userId.startsWith("guest:") ? userId.slice("guest:".length) : userId;
+  if (!isGuestId(id)) return false;
+
+  writeCookie(GUEST_ID_COOKIE, id);
+  writeCookie(GUEST_NAME_COOKIE, sanitiseName(name));
+  notify();
+  return true;
+}
+
 export function endGuestSession() {
   for (const name of [GUEST_ID_COOKIE, GUEST_NAME_COOKIE]) {
     document.cookie = `${name}=; path=/; max-age=0; samesite=lax`;

@@ -32,7 +32,10 @@ export const LEVEL_3_LESSONS: Lesson[] = [
       { token: "chyeju-kaba-sai", english: "Thanks" },
       { token: "hkam-kaja-ai", english: "I am well" },
       { token: "shat-sha-ngut_sai-i", english: "Have you eaten yet?" },
-      { token: "hkrum-zup_lu-ai-majaw_kabu-ai", english: "It is nice to meet" },
+      {
+        token: "hkrum-zup_lu-ai-majaw_kabu-ai",
+        english: "It is nice to meet you",
+      },
       { token: "nang_shat-sha-ngut_sai-i", english: "Have you eaten yet?" },
       { token: "ngwi-pyaw-ai_shana_rai-u-ga", english: "Have a good night" },
     ],
@@ -126,7 +129,6 @@ export const LEVEL_3_LESSONS: Lesson[] = [
           "ning",
           "gaw",
           "kahpu",
-          "awa",
           "ngai-na",
           "asak",
           "re",
@@ -258,7 +260,11 @@ export const LEVEL_3_LESSONS: Lesson[] = [
       { token: "bahkri-si", english: "tomato" },
       { token: "burger", english: "burger" },
       { token: "nai", english: "taro" },
-      { token: "ngai_shakau-hparaw_sha-ai", english: "I eat garlic" },
+      {
+        token: "ngai_shakau-hparaw_sha-ai",
+        english: "I eat garlic",
+        unitDisplay: { "shakau-hparaw": "shǎkau hpǎraw" },
+      },
     ],
     challenges: [
       {

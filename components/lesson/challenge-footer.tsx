@@ -12,21 +12,29 @@ type Props = {
   onContinue: () => void;
   /** Label for the continue button — "Continue" mid-lesson, "Finish" at the end. */
   continueLabel?: string;
+  /**
+   * Offer a way forward even after a wrong answer. Levels 3 and 4 show the
+   * right answer and move on, queuing the question to come round again;
+   * Levels 1 and 2 make them keep trying instead.
+   */
+  allowContinueWhenWrong?: boolean;
 };
 
 /**
- * Bottom feedback bar. Green with a Continue button when right; red saying
- * "Try Again" when wrong — with no way forward, because the learner has to
- * get it right before moving on.
+ * Bottom feedback bar. Green with a Continue button when right; red when
+ * wrong — with no way forward in Levels 1-2, because the learner has to get it
+ * right before moving on.
  */
 export const ChallengeFooter = ({
   status,
   onContinue,
   continueLabel = "Continue",
+  allowContinueWhenWrong = false,
 }: Props) => {
   if (status === "idle") return null;
 
   const correct = status === "correct";
+  const showContinue = correct || allowContinueWhenWrong;
 
   return (
     <div
@@ -52,12 +60,21 @@ export const ChallengeFooter = ({
           >
             {correct ? <Check className="h-5 w-5" /> : <X className="h-5 w-5" />}
           </span>
-          {correct ? "Correct!" : "Try Again"}
+          {correct
+            ? "Correct!"
+            : allowContinueWhenWrong
+              ? "Not quite — here's the answer"
+              : "Try Again"}
         </div>
 
-        {correct && (
-          <Button size="lg" variant="correct" onClick={onContinue} autoFocus>
-            {continueLabel}
+        {showContinue && (
+          <Button
+            size="lg"
+            variant={correct ? "correct" : "danger"}
+            onClick={onContinue}
+            autoFocus
+          >
+            {correct ? continueLabel : "Continue"}
           </Button>
         )}
       </div>

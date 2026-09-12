@@ -1,66 +1,101 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Volume2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { playAudioSequence } from "@/lib/audio";
+import { playAudioSequence, stopAudio } from "@/lib/audio";
+import { normaliseAnswer } from "@/lib/content/compare";
 import { cn } from "@/lib/utils";
 import type { ResolvedPhrase } from "@/lib/content/phrase";
 
 type Props = {
   /** English to translate. */
   prompt: string;
-  /** One entry per sentence. */
-  sentences: ResolvedPhrase[];
+  /** One entry per written line; a line may hold several recordings. */
+  lines: ResolvedPhrase[][];
   onCorrect: () => void;
+  onWrong: () => void;
   locked: boolean;
+  /** Show the answer instead of waiting — used after a wrong attempt. */
+  revealed?: boolean;
 };
 
 /**
- * Ignore case, hyphens, spacing and punctuation — the learner shouldn't lose a
- * blank to a stray apostrophe or capital.
+ * One written line, which may be several recordings — each of those carries
+ * its own capital, so only the one that actually starts the sentence keeps it.
  */
-const normalise = (value: string) =>
-  value.toLowerCase().replace(/[\s\-.,!?]/g, "");
+function joinLine(line: ResolvedPhrase[]): string {
+  return line
+    .map((phrase, index) =>
+      index === 0
+        ? phrase.display
+        : phrase.display.charAt(0).toLowerCase() + phrase.display.slice(1),
+    )
+    .join(" ");
+}
 
 /**
  * Write the sentence in Kachin, one blank per word.
  *
- * "Word" means what a learner sees as a word, not what the token grammar
- * calls a unit: `ngai-na` is one unit with one recording, but it reads as two
- * words, so it gets two blanks. Learners have no way of knowing which words
- * are joined, so the blanks follow the writing, not the audio.
+ * "Word" means what a learner sees as a word, not what the token grammar calls
+ * a unit: `ngai-na` is one recording but reads as two words, so it gets two
+ * blanks. Learners can't tell which words are joined.
  *
- * Typing runs continuously — space (or Enter) moves to the next blank, and
- * backspace on an empty blank steps back — so the whole sentence can be typed
- * without reaching for Tab.
+ * Typing runs continuously — space or Enter moves to the next blank, backspace
+ * on an empty blank steps back. Every blank turns green or red live, so a
+ * fully-green sentence finishes on its own; Check is there for when something
+ * is still red and they want to commit to it.
  */
-export const TypeSentence = ({ prompt, sentences, onCorrect, locked }: Props) => {
-  /** Every blank, in order, tagged with the sentence it belongs to. */
+export const TypeSentence = ({
+  prompt,
+  lines,
+  onCorrect,
+  onWrong,
+  locked,
+  revealed = false,
+}: Props) => {
+  /** Every blank, in order, tagged with the line it belongs to. */
   const blanks = useMemo(
     () =>
-      sentences.flatMap((sentence, sentenceIndex) =>
-        sentence.units.flatMap((unit) =>
-          unit.display
-            .split(/\s+/)
-            .filter(Boolean)
-            .map((word) => ({ sentenceIndex, expected: word })),
+      lines.flatMap((line, lineIndex) =>
+        line.flatMap((phrase) =>
+          phrase.units.flatMap((unit) =>
+            unit.display
+              .split(/\s+/)
+              .filter(Boolean)
+              .map((word) => ({ lineIndex, expected: word })),
+          ),
         ),
       ),
-    [sentences],
+    [lines],
+  );
+
+  /** Every recording, in reading order. */
+  const audio = useMemo(
+    () => lines.flatMap((line) => line.map((phrase) => phrase.audio)),
+    [lines],
   );
 
   const [values, setValues] = useState<string[]>(() => blanks.map(() => ""));
   const [solved, setSolved] = useState(false);
+  const [checked, setChecked] = useState(false);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
 
-  const matches = values.map(
-    (value, index) => normalise(value) === normalise(blanks[index].expected),
+  const matches = values.map((value, index) =>
+    Boolean(
+      value.trim() && normaliseAnswer(value) === normaliseAnswer(blanks[index].expected),
+    ),
   );
+  const allCorrect = matches.every(Boolean);
+  const finished = solved || revealed;
+
+  // Whatever this challenge was playing stops when it leaves the screen, so
+  // the previous sentence isn't still talking over the next question.
+  useEffect(() => stopAudio, []);
 
   const play = () => {
-    void playAudioSequence(sentences.map((sentence) => sentence.audio));
+    void playAudioSequence(audio);
   };
 
   const focusBlank = (index: number) => {
@@ -70,66 +105,89 @@ export const TypeSentence = ({ prompt, sentences, onCorrect, locked }: Props) =>
     el.setSelectionRange(el.value.length, el.value.length);
   };
 
-  /** Apply new values, then check whether the whole thing is now right. */
+  const finish = () => {
+    setSolved(true);
+    void playAudioSequence(audio);
+    onCorrect();
+  };
+
   const commit = (next: string[]) => {
     setValues(next);
 
-    const allCorrect = next.every(
-      (entry, i) => normalise(entry) === normalise(blanks[i].expected),
+    // A fully-correct sentence doesn't need Check — it just finishes.
+    const done = next.every(
+      (entry, i) =>
+        entry.trim() && normaliseAnswer(entry) === normaliseAnswer(blanks[i].expected),
     );
-    if (allCorrect && !solved) {
+    if (done && !solved) {
       setSolved(true);
-      // Each sentence is its own recording, so play them back to back.
-      void playAudioSequence(sentences.map((sentence) => sentence.audio));
+      void playAudioSequence(audio);
       onCorrect();
     }
   };
 
   const handleChange = (index: number, raw: string) => {
-    if (locked || solved) return;
+    if (locked || finished) return;
 
     const next = [...values];
 
-    // A space means "done with this word" — keep what's before it here, and
-    // carry anything typed after it into the following blank. That's what
-    // makes typing the sentence straight through work.
-    if (raw.includes(" ")) {
+    // A space means "done with this word" — keep what's before it here and
+    // carry the rest into the blanks that follow, one word each. That's what
+    // makes typing continuous, and it also means pasting or dictating the
+    // whole sentence at once lands the words where they belong.
+    if (raw.includes(" ") && index + 1 < blanks.length) {
       const [head, ...rest] = raw.split(" ");
       next[index] = head;
 
-      const carried = rest.join(" ").trim();
-      if (index + 1 < blanks.length) {
-        if (carried) next[index + 1] = carried;
-        commit(next);
-        // Focus straight away rather than waiting for a frame: every blank is
-        // already in the DOM, and requestAnimationFrame doesn't fire in a
-        // background tab, which would strand the caret mid-sentence.
-        focusBlank(index + 1);
-        return;
+      let last = index;
+      for (const word of rest) {
+        if (!word) continue;
+        if (last + 1 >= blanks.length) break;
+        last += 1;
+        next[last] = word;
       }
-    } else {
-      next[index] = raw;
+
+      commit(next);
+      // A trailing space finished that word, so move past it; otherwise stay
+      // on the word still being typed. Focus straight away — every blank is
+      // already in the DOM, and animation frames don't fire in a background
+      // tab.
+      const moveOn = raw.endsWith(" ") ? last + 1 : last;
+      focusBlank(Math.min(moveOn, blanks.length - 1));
+      return;
     }
+
+    // On the last blank there's nowhere to carry to, so a space ends the word
+    // and anything after it is dropped.
+    next[index] = raw.split(" ")[0];
 
     commit(next);
   };
 
-  const handleKeyDown = (index: number, event: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (
+    index: number,
+    event: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
     if (event.key === "Enter" && index + 1 < blanks.length) {
       event.preventDefault();
       focusBlank(index + 1);
       return;
     }
 
-    // Backspace in an already-empty blank steps back, so a mistake a word ago
-    // is one key away.
     if (event.key === "Backspace" && values[index] === "" && index > 0) {
       event.preventDefault();
       focusBlank(index - 1);
     }
   };
 
-  // Walk the blanks in order, breaking into a new line at each sentence.
+  const check = () => {
+    if (locked || finished) return;
+    setChecked(true);
+    if (allCorrect) finish();
+    else onWrong();
+  };
+
+  // Walk the blanks in order, breaking into a new line per entry.
   let cursor = 0;
 
   return (
@@ -143,15 +201,20 @@ export const TypeSentence = ({ prompt, sentences, onCorrect, locked }: Props) =>
       </p>
 
       <div className="flex w-full max-w-[820px] flex-col gap-5">
-        {sentences.map((sentence, sentenceIndex) => {
-          const wordCount = sentence.units.reduce(
-            (total, unit) => total + unit.display.split(/\s+/).filter(Boolean).length,
+        {lines.map((line, lineIndex) => {
+          const wordCount = line.reduce(
+            (total, phrase) =>
+              total +
+              phrase.units.reduce(
+                (n, unit) => n + unit.display.split(/\s+/).filter(Boolean).length,
+                0,
+              ),
             0,
           );
 
           return (
             <div
-              key={`${sentence.token}-${sentenceIndex}`}
+              key={`${line.map((p) => p.token).join("+")}-${lineIndex}`}
               className="flex flex-wrap items-end justify-center gap-x-3 gap-y-4"
             >
               {Array.from({ length: wordCount }).map(() => {
@@ -166,39 +229,47 @@ export const TypeSentence = ({ prompt, sentences, onCorrect, locked }: Props) =>
                     ref={(el) => {
                       inputs.current[index] = el;
                     }}
-                    value={value}
+                    value={revealed && !solved ? blanks[index].expected : value}
                     onChange={(event) => handleChange(index, event.target.value)}
                     onKeyDown={(event) => handleKeyDown(index, event)}
-                    disabled={locked || solved}
-                    aria-label={`Sentence ${sentenceIndex + 1}, word ${
-                      index + 1
-                    } of ${blanks.length}`}
+                    disabled={locked || finished}
+                    aria-label={`Line ${lineIndex + 1}, word ${index + 1} of ${
+                      blanks.length
+                    }`}
                     autoComplete="off"
                     autoCapitalize="off"
                     autoCorrect="off"
                     spellCheck={false}
                     className={cn(
                       "w-[120px] border-b-4 bg-transparent px-2 pb-1 text-center text-xl font-bold transition-colors outline-none",
-                      !filled &&
+                      revealed && !solved && "border-correct text-correct-text",
+                      !revealed &&
+                        !filled &&
                         "border-muted-foreground/50 text-foreground focus:border-info",
-                      filled && isCorrect && "border-correct text-correct-text",
-                      filled && !isCorrect && "border-wrong text-wrong-text",
+                      !revealed &&
+                        filled &&
+                        isCorrect &&
+                        "border-correct text-correct-text",
+                      !revealed &&
+                        filled &&
+                        !isCorrect &&
+                        "border-wrong text-wrong-text",
                     )}
                   />
                 );
               })}
 
-              {/* Full stop closes each sentence. */}
+              {/* Full stop closes each line. */}
               <span className="pb-1 text-2xl font-bold text-foreground">.</span>
             </div>
           );
         })}
       </div>
 
-      {solved ? (
+      {finished ? (
         <div className="flex flex-col items-center gap-3">
           <p className="text-center text-xl font-bold text-correct-text">
-            {sentences.map((sentence) => sentence.display).join(". ")}.
+            {lines.map(joinLine).join(". ")}.
           </p>
           <Button size="lg" variant="correct" onClick={play}>
             <Volume2 className="mr-2 h-5 w-5" />
@@ -206,10 +277,25 @@ export const TypeSentence = ({ prompt, sentences, onCorrect, locked }: Props) =>
           </Button>
         </div>
       ) : (
-        <p className="text-sm font-medium text-muted-foreground">
-          {matches.filter(Boolean).length} of {blanks.length} words correct ·
-          press space to move to the next word
-        </p>
+        <div className="flex flex-col items-center gap-3">
+          <p className="text-sm font-medium text-muted-foreground">
+            {matches.filter(Boolean).length} of {blanks.length} words correct ·
+            press space to move to the next word
+          </p>
+          <Button
+            size="lg"
+            variant="primary"
+            onClick={check}
+            disabled={locked || values.every((value) => !value.trim())}
+          >
+            Check
+          </Button>
+          {checked && !allCorrect && (
+            <p className="text-sm font-semibold text-wrong-text">
+              Some words aren&apos;t right yet.
+            </p>
+          )}
+        </div>
       )}
     </div>
   );

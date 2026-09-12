@@ -73,7 +73,10 @@ export type ArrangeWordsChallenge = {
   id: string;
   words: string[];
   answers: string[][];
+  /** Phrase token of the finished sentence, when a recording exists. */
   target?: string;
+  /** Translation to show on success where there's no recording to point at. */
+  english?: string;
 };
 
 /**
@@ -124,10 +127,14 @@ export type TypeSentenceChallenge = {
   /** The English to translate. */
   prompt: string;
   /**
-   * Sentence tokens making up the answer, in order. Each is one sentence and
-   * one recording; each unit inside it is one blank.
+   * The answer, line by line. Each entry is one displayed line ending in a
+   * full stop, and each unit inside it is one blank.
+   *
+   * An entry is usually one token — one sentence, one recording. Use an array
+   * when several recordings share a line, as with "dai-majaw" which was
+   * recorded on its own but reads as part of the sentence that follows it.
    */
-  answer: string[];
+  answer: (string | string[])[];
 };
 
 export type Challenge =

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loader } from "lucide-react";
 
 import { ChallengeFooter, type ChallengeStatus } from "./challenge-footer";
@@ -18,20 +18,30 @@ import { ImageChoice } from "./challenges/image-choice";
 import { ListenChoice } from "./challenges/listen-choice";
 import { Spell } from "./challenges/spell";
 
-import { playCompleteSound, playCorrectSound, playWrongSound } from "@/lib/audio";
+import {
+  playCompleteSound,
+  playCorrectSound,
+  playWrongSound,
+  stopAudio,
+} from "@/lib/audio";
 import {
   getLessonPhrases,
   getTeachPhrases,
   resolveLessonToken,
 } from "@/lib/content/lessons";
+import {
+  recordLessonComplete,
+  recordLessonStart,
+} from "@/lib/progress/metrics-actions";
 import { POINTS_PER_CORRECT, useProgress } from "@/lib/progress";
-import type { Lesson } from "@/lib/content/types";
+import type { Lesson, LevelId } from "@/lib/content/types";
 import type { ResolvedPhrase } from "@/lib/content/phrase";
 
 type Phase = "teach" | "challenge" | "complete";
 
 type Props = {
   lesson: Lesson;
+  levelId: LevelId;
 };
 
 function shuffle<T>(items: T[]): T[] {
@@ -47,36 +57,76 @@ function shuffle<T>(items: T[]): T[] {
  * Runs one lesson: teaching pages, then each challenge in turn, then the
  * summary.
  *
- * To add a challenge type: add it to lib/content/types.ts, write its
- * component, and add a case below. Nothing else changes.
+ * Two things vary by level:
+ *
+ *  - HEARTS. Levels 1-2 cost a heart every SECOND wrong answer, so a first
+ *    slip is free while learners are still meeting the words. Levels 3-4 cost
+ *    a heart per wrong answer.
+ *
+ *  - RETRIES. Levels 1-2 make them keep trying until it's right. Levels 3-4
+ *    show the answer, move on, and put the question back in the queue — the
+ *    lesson only ends once every question has been answered correctly, so a
+ *    missed one always comes round again.
  */
-export const LessonRunner = ({ lesson }: Props) => {
+export const LessonRunner = ({ lesson, levelId }: Props) => {
   const router = useRouter();
   const { progress, loaded, loseHeart, awardPoints, finishLesson, refillHearts } =
     useProgress();
 
+  /** Levels 3-4 reveal the answer and requeue instead of allowing retries. */
+  const strict = levelId >= 3;
+
   const [phase, setPhase] = useState<Phase>(
     lesson.teach.length > 0 ? "teach" : "challenge",
   );
-  const [challengeIndex, setChallengeIndex] = useState(0);
+
+  /** Indices still to get right, in order. A miss goes to the back. */
+  const [queue, setQueue] = useState<number[]>(() =>
+    lesson.challenges.map((_, index) => index),
+  );
+  /** How many have been answered correctly — drives the progress bar. */
+  const [solvedCount, setSolvedCount] = useState(0);
   const [status, setStatus] = useState<ChallengeStatus>("idle");
+  const [revealed, setRevealed] = useState(false);
   const [pointsEarned, setPointsEarned] = useState(0);
   const [showExit, setShowExit] = useState(false);
-
-  /** Every phrase this lesson can show, keyed by token. */
-  const phrases = useMemo(() => getLessonPhrases(lesson), [lesson]);
+  /**
+   * Wrong answers since the last heart was taken (Levels 1-2).
+   *
+   * A ref, not state: nothing renders from it, and counting it inside a state
+   * updater cost two hearts per miss — React runs updaters twice in
+   * development to prove they're pure, and taking a heart is a side effect.
+   */
+  const missStreak = useRef(0);
+  /** Bumped on every question change so components remount with clean state. */
+  const [attempt, setAttempt] = useState(0);
 
   /**
-   * Teaching order. Level 2 shuffles its sentences so a retake doesn't start
-   * with the same one. Computed once per attempt.
+   * This attempt, for the metrics table. Created once on mount and reported
+   * immediately, so an abandoned lesson still leaves a record — that's what
+   * makes the completion rate a rate rather than a count.
    */
+  const [tracking] = useState(() => ({
+    id:
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : String(Date.now()),
+    startedAt: Date.now(),
+  }));
+
+  useEffect(() => {
+    void recordLessonStart(tracking.id, lesson.id, levelId);
+  }, [tracking.id, lesson.id, levelId]);
+
+  const phrases = useMemo(() => getLessonPhrases(lesson), [lesson]);
+
   const [teachPhrases] = useState<ResolvedPhrase[]>(() => {
     const items = getTeachPhrases(lesson);
     return lesson.teachShuffle ? shuffle(items) : items;
   });
 
+  const challengeIndex = queue[0];
   const challenge = lesson.challenges[challengeIndex];
-  const isLast = challengeIndex === lesson.challenges.length - 1;
   const outOfHearts = loaded && progress.hearts <= 0 && phase !== "complete";
 
   const handleCorrect = useCallback(() => {
@@ -88,21 +138,47 @@ export const LessonRunner = ({ lesson }: Props) => {
 
   const handleWrong = useCallback(() => {
     playWrongSound();
-    loseHeart();
+
+    if (strict) {
+      loseHeart();
+      setRevealed(true);
+    } else {
+      // Two misses per heart: the first is free.
+      missStreak.current += 1;
+      if (missStreak.current >= 2) {
+        missStreak.current = 0;
+        loseHeart();
+      }
+    }
+
     setStatus("wrong");
-  }, [loseHeart]);
+  }, [strict, loseHeart]);
 
   const handleContinue = useCallback(() => {
-    if (isLast) {
+    // Never let the last question keep talking over the next one.
+    stopAudio();
+
+    const gotItRight = status === "correct";
+    const [head, ...rest] = queue;
+    // Right: it's done. Wrong (Levels 3-4 only get here): try again later, so
+    // the lesson can't end until every question has been answered correctly.
+    const nextQueue = gotItRight ? rest : [...rest, head];
+
+    if (gotItRight) setSolvedCount((current) => current + 1);
+
+    if (nextQueue.length === 0) {
       finishLesson(lesson.id);
+      void recordLessonComplete(tracking.id, Date.now() - tracking.startedAt);
       playCompleteSound();
       setPhase("complete");
       return;
     }
 
-    setChallengeIndex((current) => current + 1);
+    setQueue(nextQueue);
     setStatus("idle");
-  }, [isLast, finishLesson, lesson.id]);
+    setRevealed(false);
+    setAttempt((current) => current + 1);
+  }, [status, queue, finishLesson, lesson.id, tracking]);
 
   if (!loaded) {
     return (
@@ -124,16 +200,18 @@ export const LessonRunner = ({ lesson }: Props) => {
 
   const totalSteps = Math.max(1, lesson.challenges.length);
   const progressValue =
-    phase === "teach"
-      ? 0
-      : (challengeIndex + (status === "correct" ? 1 : 0)) / totalSteps;
+    phase === "teach" ? 0 : Math.min(1, solvedCount / totalSteps);
 
-  /** Look up a challenge's phrases, skipping any token that doesn't resolve. */
   const lookup = (tokens: string[]) =>
     tokens.map((token) => phrases.get(token)).filter(Boolean) as ResolvedPhrase[];
 
-  /** Resolve a token even when it isn't in the lesson's registry. */
   const resolve = (token: string) => resolveLessonToken(lesson, phrases, token);
+
+  /** A typing answer is a list of lines; a line may hold several recordings. */
+  const resolveLines = (answer: (string | string[])[]) =>
+    answer.map((line) => (Array.isArray(line) ? line : [line]).map(resolve));
+
+  const locked = status === "correct" || revealed;
 
   return (
     <>
@@ -153,15 +231,15 @@ export const LessonRunner = ({ lesson }: Props) => {
             onDone={() => setPhase("challenge")}
           />
         ) : (
-          // Keyed by challenge id so each question starts with clean state.
-          <div key={challenge.id}>
+          // Keyed by attempt as well as id, so a requeued question starts fresh.
+          <div key={`${challenge.id}-${attempt}`}>
             {challenge.type === "IMAGE_CHOICE" && (
               <ImageChoice
                 question={challenge.question}
                 pool={lookup(challenge.pool)}
                 onCorrect={handleCorrect}
                 onWrong={handleWrong}
-                locked={status === "correct"}
+                locked={locked}
               />
             )}
 
@@ -171,7 +249,7 @@ export const LessonRunner = ({ lesson }: Props) => {
                 pool={lookup(challenge.pool)}
                 onCorrect={handleCorrect}
                 onWrong={handleWrong}
-                locked={status === "correct"}
+                locked={locked}
               />
             )}
 
@@ -181,7 +259,7 @@ export const LessonRunner = ({ lesson }: Props) => {
                 chunks={challenge.chunks}
                 onCorrect={handleCorrect}
                 onWrong={handleWrong}
-                locked={status === "correct"}
+                locked={locked}
               />
             )}
 
@@ -193,7 +271,7 @@ export const LessonRunner = ({ lesson }: Props) => {
                 target={challenge.target ? phrases.get(challenge.target) : undefined}
                 onCorrect={handleCorrect}
                 onWrong={handleWrong}
-                locked={status === "correct"}
+                locked={locked}
               />
             )}
 
@@ -204,7 +282,8 @@ export const LessonRunner = ({ lesson }: Props) => {
                 answerToken={challenge.answer}
                 onCorrect={handleCorrect}
                 onWrong={handleWrong}
-                locked={status === "correct"}
+                locked={locked}
+                revealed={revealed}
               />
             )}
 
@@ -214,16 +293,19 @@ export const LessonRunner = ({ lesson }: Props) => {
                 words={challenge.words}
                 onCorrect={handleCorrect}
                 onWrong={handleWrong}
-                locked={status === "correct"}
+                locked={locked}
+                revealed={revealed}
               />
             )}
 
             {challenge.type === "TYPE_SENTENCE" && (
               <TypeSentence
                 prompt={challenge.prompt}
-                sentences={challenge.answer.map(resolve)}
+                lines={resolveLines(challenge.answer)}
                 onCorrect={handleCorrect}
-                locked={status === "correct"}
+                onWrong={handleWrong}
+                locked={locked}
+                revealed={revealed}
               />
             )}
 
@@ -231,9 +313,11 @@ export const LessonRunner = ({ lesson }: Props) => {
               <ArrangeWords
                 words={challenge.words}
                 answers={challenge.answers}
+                target={challenge.target ? resolve(challenge.target) : undefined}
+                english={challenge.english}
                 onCorrect={handleCorrect}
                 onWrong={handleWrong}
-                locked={status === "correct"}
+                locked={locked}
               />
             )}
           </div>
@@ -244,7 +328,8 @@ export const LessonRunner = ({ lesson }: Props) => {
         <ChallengeFooter
           status={status}
           onContinue={handleContinue}
-          continueLabel={isLast ? "Finish" : "Continue"}
+          continueLabel={queue.length === 1 ? "Finish" : "Continue"}
+          allowContinueWhenWrong={strict}
         />
       )}
 

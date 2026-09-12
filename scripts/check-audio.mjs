@@ -55,7 +55,11 @@ for (const level of LEVELS) {
       if (challenge.type === "FILL_BLANK" && challenge.target) {
         tokens.push(challenge.target);
       }
-      if (challenge.type === "TYPE_SENTENCE") tokens.push(...challenge.answer);
+      if (challenge.type === "TYPE_SENTENCE") {
+        // An answer entry is one written line, which may hold several
+        // recordings — flatten so every one of them gets checked.
+        tokens.push(...challenge.answer.flat());
+      }
       if (challenge.type === "MATCH_MEANING") tokens.push(...challenge.options);
       if (challenge.type === "IMAGE_CHOICE" || challenge.type === "LISTEN_CHOICE") {
         tokens.push(...challenge.pool);

@@ -23,7 +23,7 @@ export const LEVEL_1_LESSONS: Lesson[] = [
     teach: [
       {
         token: "ngwi-pyaw-ai",
-        english: "good",
+        english: "Good/Pleasent",
         image: "/images/words/ngwi-pyaw-ai.png",
       },
       {
@@ -36,6 +36,8 @@ export const LEVEL_1_LESSONS: Lesson[] = [
         token: "shani_ka-ang",
         english: "afternoon",
         glosses: { shani: "day", "ka-ang": "mid" },
+        // "ka-ang" keeps its hyphen — it's one word spelled that way.
+        unitDisplay: { "ka-ang": "ka-ang" },
         image: "/images/words/shani_ka-ang.png",
       },
       { token: "shana", english: "night", image: "/images/words/shana.png" },

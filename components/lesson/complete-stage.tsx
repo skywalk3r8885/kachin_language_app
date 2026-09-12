@@ -14,7 +14,7 @@ type Props = {
 
 export const CompleteStage = ({ lessonTitle, pointsEarned, heartsLeft }: Props) => (
   <div className="flex flex-col items-center gap-8 py-10 text-center">
-    <Image src="/mascot.svg" alt="" width={120} height={120} priority />
+    <Image src="/mascot.png" alt="" width={120} height={120} priority />
 
     <div className="flex flex-col gap-2">
       <h1 className="text-3xl font-bold text-brand-text lg:text-4xl">Lesson complete!</h1>

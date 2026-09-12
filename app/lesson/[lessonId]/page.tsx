@@ -29,5 +29,5 @@ export default async function LessonPage({ params }: Props) {
   // Unknown lesson, or one in a level that isn't open yet.
   if (!found || !found.level.published) notFound();
 
-  return <LessonRunner lesson={found.lesson} />;
+  return <LessonRunner lesson={found.lesson} levelId={found.level.id} />;
 }

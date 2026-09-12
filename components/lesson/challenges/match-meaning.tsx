@@ -14,6 +14,8 @@ type Props = {
   onCorrect: () => void;
   onWrong: () => void;
   locked: boolean;
+  /** Highlight the right answer instead of letting them retry. */
+  revealed?: boolean;
 };
 
 /**
@@ -30,6 +32,7 @@ export const MatchMeaning = ({
   onCorrect,
   onWrong,
   locked,
+  revealed = false,
 }: Props) => {
   const [wrongPicks, setWrongPicks] = useState<string[]>([]);
   const [correctPick, setCorrectPick] = useState<string | null>(null);
@@ -59,7 +62,9 @@ export const MatchMeaning = ({
       <div className="grid w-full max-w-[560px] gap-3">
         {options.map((phrase) => {
           const isWrong = wrongPicks.includes(phrase.token);
-          const isCorrect = correctPick === phrase.token;
+          const isCorrect =
+            correctPick === phrase.token ||
+            (revealed && phrase.token === answerToken);
 
           return (
             <div
@@ -74,7 +79,7 @@ export const MatchMeaning = ({
               <button
                 type="button"
                 onClick={() => handlePick(phrase)}
-                disabled={locked || isWrong}
+                disabled={locked || revealed || isWrong}
                 className={cn(
                   "no-select flex-1 px-6 py-4 text-left text-lg font-bold",
                   !isWrong && !isCorrect && "text-foreground",

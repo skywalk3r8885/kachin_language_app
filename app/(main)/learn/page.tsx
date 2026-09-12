@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Check, Lock, Sparkles } from "lucide-react";
 
+import { RestoreScroll } from "@/components/restore-scroll";
 import { Button } from "@/components/ui/button";
 import { LEVELS } from "@/lib/content/lessons";
 import { useProgress } from "@/lib/progress";
@@ -13,6 +14,9 @@ export default function LearnPage() {
 
   return (
     <div className="flex flex-col gap-8">
+      {/* Come back from a lesson where you left off, not at the top. */}
+      <RestoreScroll storageKey="learn" />
+
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold text-foreground">Learn</h1>
         <p className="text-muted-foreground">

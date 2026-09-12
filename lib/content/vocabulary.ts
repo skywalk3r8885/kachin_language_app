@@ -49,7 +49,14 @@ const EXTRA_WORDS: Record<string, PhraseSpec[]> = {
     },
   ],
   "l1-family": [],
-  "l1-school": [],
+  "l1-school": [
+    {
+      token: "jawng-sara",
+      english: "Teacher",
+      audioDir: "level_2_Family",
+      image: "/images/sentences/jawng-sara.png",
+    },
+  ],
   "l1-pet": [],
   "l1-activities": [],
   "l1-food": [
@@ -73,6 +80,19 @@ const EXTRA_WORDS: Record<string, PhraseSpec[]> = {
  * order and follows the listed words.
  */
 const TOPIC_ORDER: Record<string, string[]> = {
+  "l1-family": ["anu", "awa", "kahpu", "kashawng", "kanau", "kahpu-kanau"],
+  "l1-food": [
+    "nai",
+    "shaba-si",
+    "shakau-hkyeng",
+    "shakau-hparaw",
+    "bahkri-si",
+    "shatmai-ntsin",
+    "sha-ai",
+    "ra-sha-ai",
+    "nra-sha-ai",
+    "mu-ai",
+  ],
   "l1-greeting": [
     "hkam-kaja-i",
     "hkam-kaja-ai",

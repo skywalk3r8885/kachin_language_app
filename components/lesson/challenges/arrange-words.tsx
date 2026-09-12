@@ -1,13 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import { AudioButton } from "@/components/audio-button";
 import { TileArranger } from "@/components/lesson/tile-arranger";
+import { playAudio, stopAudio } from "@/lib/audio";
+import { normaliseAnswer } from "@/lib/content/compare";
+import type { ResolvedPhrase } from "@/lib/content/phrase";
 
 type Props = {
   words: string[];
   /** Every accepted ordering — some sentences are right more than one way. */
   answers: string[][];
+  /** The finished sentence, when there's a recording for it. */
+  target?: ResolvedPhrase;
+  /** Translation to show on success when there's no recording to point at. */
+  english?: string;
   onCorrect: () => void;
   onWrong: () => void;
   locked: boolean;
@@ -22,6 +30,8 @@ function toSentence(words: string[]) {
 export const ArrangeWords = ({
   words,
   answers,
+  target,
+  english,
   onCorrect,
   onWrong,
   locked,
@@ -29,16 +39,23 @@ export const ArrangeWords = ({
   const [marking, setMarking] = useState<"none" | "correct" | "wrong">("none");
   const [solution, setSolution] = useState<string[] | null>(null);
 
+  const translation = english ?? target?.english;
+
+  useEffect(() => stopAudio, []);
+
   const handleFull = (order: string[]) => {
     const isCorrect = answers.some(
       (answer) =>
         answer.length === order.length &&
-        answer.every((word, index) => word.toLowerCase() === order[index].toLowerCase()),
+        answer.every(
+          (word, index) => normaliseAnswer(word) === normaliseAnswer(order[index]),
+        ),
     );
 
     setMarking(isCorrect ? "correct" : "wrong");
     if (isCorrect) {
       setSolution(order);
+      if (target) void playAudio(target.audio);
       onCorrect();
     } else {
       onWrong();
@@ -60,7 +77,22 @@ export const ArrangeWords = ({
       />
 
       {marking === "correct" && solution && (
-        <p className="text-xl font-bold text-correct-text">{toSentence(solution)}</p>
+        <div className="flex flex-col items-center gap-2">
+          <div className="flex items-center gap-3">
+            <p className="text-xl font-bold text-correct-text">
+              {target?.display ?? toSentence(solution)}
+            </p>
+            {target && (
+              <AudioButton
+                src={target.audio}
+                label={`Play ${target.display}`}
+              />
+            )}
+          </div>
+          {translation && (
+            <p className="text-center text-muted-foreground">{translation}</p>
+          )}
+        </div>
       )}
     </div>
   );

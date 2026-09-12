@@ -127,7 +127,7 @@ export const LEVEL_4_LESSONS: Lesson[] = [
       {
         type: "TYPE_SENTENCE",
         id: "l4-family-type-1",
-        prompt: "My father is a teacher and my mother is a nurse.",
+        prompt: "My father is a teacher. My mother is a nurse.",
         answer: ["ngai-na_awa_gaw_jawng-sara_re", "ngai-na_anu_gaw_tsi-sarama_re"],
       },
       {
@@ -139,7 +139,7 @@ export const LEVEL_4_LESSONS: Lesson[] = [
       {
         type: "TYPE_SENTENCE",
         id: "l4-family-type-3",
-        prompt: "I have a brother.",
+        prompt: "I have an elder brother.",
         answer: ["ngai-kaw_kahpu_langai_nga-ai"],
       },
     ],
@@ -273,8 +273,10 @@ export const LEVEL_4_LESSONS: Lesson[] = [
         image: "/images/words/gawdin.png",
       },
       {
+        // Three recordings: the first sentence, the linking word on its own,
+        // then the second sentence. Each gets its own line and play button.
         token: "ngai_nga-hkwi_grai_sharawng-ai",
-        extraTokens: ["daini_awa_hte_nga-hkwi_sa-ai"],
+        extraTokens: ["dai-majaw", "daini_awa_hte_nga-hkwi_sa-ai"],
         english:
           "I enjoy fishing very much. So, I went fishing with my father today.",
         glosses: {
@@ -296,7 +298,11 @@ export const LEVEL_4_LESSONS: Lesson[] = [
         type: "TYPE_SENTENCE",
         id: "l4-activities-type-1",
         prompt: "I enjoy fishing very much. So, I went fishing with my father today.",
-        answer: ["ngai_nga-hkwi_grai_sharawng-ai", "daini_awa_hte_nga-hkwi_sa-ai"],
+        // Two written lines; the second is two recordings joined.
+        answer: [
+          "ngai_nga-hkwi_grai_sharawng-ai",
+          ["dai-majaw", "daini_awa_hte_nga-hkwi_sa-ai"],
+        ],
       },
     ],
   },

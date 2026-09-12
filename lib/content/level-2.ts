@@ -60,7 +60,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
       },
       {
         token: "hkrum-zup_lu-ai-majaw_kabu-ai",
-        english: "It is nice to meet",
+        english: "It is nice to meet you",
         glosses: {
           "hkrum-zup": "meet",
           "lu-ai-majaw": "to",
@@ -147,18 +147,22 @@ export const LEVEL_2_LESSONS: Lesson[] = [
       {
         type: "ARRANGE_WORDS",
         id: "l2-greeting-arrange-1",
+        // No recording of this exact sentence, so just the translation.
+        english: "Have a good morning",
         words: ["jahpawt", "ngwi", "pyaw", "ai", "ga", "u", "rai"],
         answers: [["ngwi", "pyaw", "ai", "jahpawt", "rai", "u", "ga"]],
       },
       {
         type: "ARRANGE_WORDS",
         id: "l2-greeting-arrange-2",
+        target: "hkrum-zup_lu-ai-majaw_kabu-ai",
         words: ["ai", "kabu", "zup", "hkrum", "lu", "majaw", "ai"],
         answers: [["hkrum", "zup", "lu", "ai", "majaw", "kabu", "ai"]],
       },
       {
         type: "ARRANGE_WORDS",
         id: "l2-greeting-arrange-3",
+        target: "ngai-na_mying_gaw_nawki_re",
         words: ["na", "mying", "ngai", "gaw", "Naw Ki", "re"],
         answers: [["ngai", "na", "mying", "gaw", "Naw Ki", "re"]],
       },
@@ -278,12 +282,15 @@ export const LEVEL_2_LESSONS: Lesson[] = [
       {
         type: "ARRANGE_WORDS",
         id: "l2-family-arrange-1",
+        // No recording of this exact sentence, so just the translation.
+        english: "I have siblings",
         words: ["kaw", "kahpu", "nga", "kanau", "ngai", "ai"],
         answers: [["ngai", "kaw", "kahpu", "kanau", "nga", "ai"]],
       },
       {
         type: "ARRANGE_WORDS",
         id: "l2-family-arrange-2",
+        target: "nang-kaw_kahpu-kanau_nga-ai_i",
         words: ["ai", "i", "nang", "kahpu", "kaw", "kanau", "nga"],
         answers: [["nang", "kaw", "kahpu", "kanau", "nga", "ai", "i"]],
       },
@@ -386,12 +393,14 @@ export const LEVEL_2_LESSONS: Lesson[] = [
       {
         type: "ARRANGE_WORDS",
         id: "l2-school-arrange-1",
+        target: "ngai_wanleng_hte_jawng_sa-ai",
         words: ["leng", "wan", "ngai", "sa", "ai", "jawng", "hte"],
         answers: [["ngai", "wan", "leng", "hte", "jawng", "sa", "ai"]],
       },
       {
         type: "ARRANGE_WORDS",
         id: "l2-school-arrange-2",
+        target: "ngai-gaw_jawng-ma_langai_re",
         words: ["ma", "jawng", "ngai", "re", "langai", "gaw"],
         answers: [["ngai", "gaw", "jawng", "ma", "langai", "re"]],
       },
@@ -485,12 +494,14 @@ export const LEVEL_2_LESSONS: Lesson[] = [
       {
         type: "ARRANGE_WORDS",
         id: "l2-pet-arrange-1",
+        target: "ngai-kaw_gwi_langai_nga-ai",
         words: ["nga", "ai", "ngai", "gwi", "kaw", "langai"],
         answers: [["ngai", "kaw", "gwi", "langai", "nga", "ai"]],
       },
       {
         type: "ARRANGE_WORDS",
         id: "l2-pet-arrange-2",
+        target: "ngai-na_hkaike_grai_tsawm_ai",
         words: ["tsawm", "ngai", "na", "grai", "ai", "hkaike"],
         answers: [["ngai", "na", "hkaike", "grai", "tsawm", "ai"]],
       },
@@ -560,12 +571,14 @@ export const LEVEL_2_LESSONS: Lesson[] = [
       {
         type: "ARRANGE_WORDS",
         id: "l2-activities-arrange-1",
+        target: "ngai_nga-hkwi_grai_sharawng-ai",
         words: ["hkwi", "grai", "ai", "sharawng", "ngai", "nga"],
         answers: [["ngai", "nga", "hkwi", "grai", "sharawng", "ai"]],
       },
       {
         type: "ARRANGE_WORDS",
         id: "l2-activities-arrange-2",
+        target: "daini_awa_hte_nga-hkwi_sa-ai",
         words: ["awa", "hte", "dai", "ni", "sa", "ai", "nga", "hkwi"],
         answers: [["dai", "ni", "awa", "hte", "nga", "hkwi", "sa", "ai"]],
       },
@@ -611,7 +624,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           "shakau-hkyeng": "onion",
           "nra-sha-ai": "don't like to eat",
         },
-        unitDisplay: { "shakau-hkyeng": "Shǎkau Hkyeng" },
+        unitDisplay: { "shakau-hkyeng": "shǎkau hkyeng" },
         image: "/images/words/shakau-hkyeng.png",
       },
       {
@@ -622,7 +635,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
           "shakau-hparaw": "garlic",
           "sha-ai": "eat",
         },
-        unitDisplay: { "shakau-hparaw": "Shǎkau Hpǎraw" },
+        unitDisplay: { "shakau-hparaw": "shǎkau hpǎraw" },
         image: "/images/words/shakau-hparaw.png",
       },
       {
@@ -657,7 +670,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
       {
         type: "FILL_BLANK",
         id: "l2-food-fb-3",
-        sentence: "Ngai Shǎkau Hkyeng nra .... ai",
+        sentence: "Ngai shǎkau hkyeng nra .... ai",
         options: ["sha", "lu", "mu"],
         answers: ["sha"],
       },
@@ -671,16 +684,18 @@ export const LEVEL_2_LESSONS: Lesson[] = [
       {
         type: "ARRANGE_WORDS",
         id: "l2-food-arrange-1",
-        words: ["nra", "sha", "ngai", "shakau", "hkyeng", "ai"],
+        target: "ngai_shakau-hkyeng_nra-sha-ai",
+        words: ["nra", "sha", "ngai", "shǎkau", "hkyeng", "ai"],
         // Both orderings are correct Kachin.
         answers: [
-          ["ngai", "shakau", "hkyeng", "nra", "sha", "ai"],
-          ["ngai", "shakau", "hkyeng", "sha", "nra", "ai"],
+          ["ngai", "shǎkau", "hkyeng", "nra", "sha", "ai"],
+          ["ngai", "shǎkau", "hkyeng", "sha", "nra", "ai"],
         ],
       },
       {
         type: "ARRANGE_WORDS",
         id: "l2-food-arrange-2",
+        target: "ngai_burger_kaw_bahkri-si_bang_mayu-ai",
         words: ["burger", "kaw", "ngai", "bahkri", "si", "mayu", "bang", "ai"],
         answers: [
           ["ngai", "burger", "kaw", "bahkri", "si", "bang", "mayu", "ai"],

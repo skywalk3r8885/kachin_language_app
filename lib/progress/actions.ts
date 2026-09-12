@@ -14,6 +14,8 @@ import {
 } from "@/lib/guest";
 import type { LevelId } from "@/lib/content/types";
 
+import { normaliseAnswer } from "@/lib/content/compare";
+
 import { PROGRESS_VERSION, type Progress } from "./types";
 
 /**
@@ -102,9 +104,14 @@ export async function saveServerProgress(progress: Progress): Promise<boolean> {
   if (!identity) return false;
 
   try {
+    const isGuestRow = identity.id.startsWith("guest:");
+
     const values = {
       userId: identity.id,
       displayName: identity.name,
+      // Only guests are findable by name — that's how they get their progress
+      // back on a new device. Clerk accounts are found by their session.
+      nameKey: isGuestRow ? normaliseAnswer(identity.name) : null,
       hearts: progress.hearts,
       points: progress.points,
       streakCount: progress.streakCount,
