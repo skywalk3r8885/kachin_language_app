@@ -99,12 +99,13 @@ Two exceptions:
 
 - **Mascot** (`public/mascot.png`) — drawn at 40 px in the sidebar, 96 px on
   the name screen, and 120 px on the lesson-complete screen. 512 x 512 px is
-  plenty; the current file is 1200 x 1200, which is larger than needed but
-  harmless.
+  plenty.
 - **Hero** (`public/hero.png`) — drawn up to 424 px on the landing page, so
-  1200 x 1200 px is the target. The current file is 512 x 512, which is sharp
-  on an ordinary screen but slightly soft on a high-density phone or laptop.
-  Re-export it larger when convenient; nothing breaks in the meantime.
+  1200 x 1200 px.
+
+The feedback form link lives in [`lib/feedback.ts`](lib/feedback.ts); it shows
+in the sidebar (and the mobile menu) and under "Back to lessons" when a lesson
+is finished.
 
 Replace a file in `public/images/words/` or `public/images/sentences/` keeping
 the same filename and it swaps straight in. If you change the extension

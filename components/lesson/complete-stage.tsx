@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { JadeGem } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { FEEDBACK_URL } from "@/lib/feedback";
 
 type Props = {
   lessonTitle: string;
@@ -42,5 +43,15 @@ export const CompleteStage = ({ lessonTitle, pointsEarned, heartsLeft }: Props) 
     <Button size="lg" variant="primary" asChild className="w-full max-w-[360px]">
       <Link href="/learn">Back to lessons</Link>
     </Button>
+
+    {/* Right after finishing is when the lesson is freshest in their mind. */}
+    <a
+      href={FEEDBACK_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground"
+    >
+      How was this lesson? Send us feedback
+    </a>
   </div>
 );

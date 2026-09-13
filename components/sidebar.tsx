@@ -7,13 +7,17 @@ import Image from "next/image";
 import { ClerkLoading, ClerkLoaded, UserButton } from "@clerk/nextjs";
 import {
   BookOpen,
+  ExternalLink,
   GraduationCap,
   Loader,
+  MessageSquare,
   ShoppingCart,
   Trophy,
   Type,
 } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import { FEEDBACK_URL } from "@/lib/feedback";
 import { cn } from "@/lib/utils";
 
 import { GuestBadge } from "./guest-badge";
@@ -47,6 +51,16 @@ export const Sidebar = ({ className }: Props) => {
         <SidebarItem label="AǍEĒÈ" href="/alphabet" icon={Type} />
         <SidebarItem label="Achievements" href="/achievements" icon={Trophy} />
         <SidebarItem label="Shop" href="/shop" icon={ShoppingCart} />
+
+        {/* External, so a plain link in a new tab rather than a SidebarItem —
+            leaving the app mid-lesson shouldn't lose their place. */}
+        <Button variant="sidebar" className="mt-auto mb-2 h-[52px] justify-start" asChild>
+          <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">
+            <MessageSquare className="mr-4 h-5 w-5" />
+            Feedback
+            <ExternalLink className="ml-auto h-4 w-4 opacity-60" />
+          </a>
+        </Button>
       </div>
 
       <div className="flex flex-col gap-3 border-t-2 py-4">
